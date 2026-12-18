@@ -18,6 +18,9 @@ button{border:0;border-radius:30px;padding:15px 25px;background:linear-gradient(
 #volume{height:9px;max-width:300px;margin:10px auto;background:#332044;border-radius:10px;overflow:hidden}
 #bar{height:100%;width:0;background:#ff36e5}
 small{color:#c5b5dc}
+#results{max-width:500px;margin:12px auto;padding:12px;background:#190d30;border-radius:14px;display:none}
+#results h2{color:#e1a0ff}
+.result-row{padding:9px;margin:5px;background:#302044;border-radius:9px;font-weight:bold}
 </style>
 </head>
 <body>
@@ -36,6 +39,11 @@ small{color:#c5b5dc}
 
 <canvas id="game" width="1100" height="620"></canvas>
 
+<div id="results">
+<h2>🏆 ЖАРЫС НӘТИЖЕСІ</h2>
+<div id="places"></div>
+</div>
+
 <div class="controls">
 <button id="mic">🎤 МИКРОФОНДЫ ҚОСУ</button>
 <div id="status">Жарысқа дайынсың ба?</div>
@@ -48,20 +56,20 @@ small{color:#c5b5dc}
 <script>
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
-
 const FINISH=3000;
 
 const racers=[
-{name:"СЕН",color:"#ff1744",d:0,s:0},
-{name:"АСХАТ",color:"#2196ff",d:0,s:0},
-{name:"АЙГҮЛ",color:"#b12aff",d:0,s:0},
-{name:"ЕРЛАН",color:"#ffb300",d:0,s:0},
-{name:"КАРИНА",color:"#00d9a0",d:0,s:0}
+{name:"СЕН",color:"#ff1744",d:0,s:0,finished:false},
+{name:"АСХАТ",color:"#2196ff",d:0,s:0,finished:false},
+{name:"АЙГҮЛ",color:"#b12aff",d:0,s:0,finished:false},
+{name:"ЕРЛАН",color:"#ffb300",d:0,s:0,finished:false},
+{name:"КАРИНА",color:"#00d9a0",d:0,s:0,finished:false}
 ];
 
 let running=false,elapsed=0,volume=0;
 let analyser,audioContext,stream,last=0;
 let animationId=null;
+let finishers=[];
 
 function car(x,y,color){
 ctx.save();
@@ -88,13 +96,11 @@ ctx.restore();
 
 function draw(){
 ctx.clearRect(0,0,1100,620);
-
 ctx.fillStyle="#18351e";
 ctx.fillRect(0,0,1100,620);
 
 for(let i=0;i<5;i++){
 let y=85+i*105;
-
 ctx.fillStyle="#292932";
 ctx.fillRect(0,y,1100,80);
 
@@ -111,25 +117,20 @@ ctx.fillStyle="white";
 ctx.font="bold 16px Arial";
 ctx.fillText(racers[i].name,10,y+25);
 
-// Қозғалыс экранда солдан оңға қарай
 let progress=Math.min(racers[i].d/FINISH,1);
 let x=145+progress*850;
-
 car(x,y+43,racers[i].color);
 }
 
 ctx.fillStyle="#ffdb35";
 ctx.fillRect(1060,65,8,510);
-
 ctx.fillStyle="#fff";
 ctx.font="bold 22px Arial";
 ctx.fillText("FINISH",1010,48);
 ctx.font="bold 17px Arial";
 ctx.fillText("3000 М",1015,595);
 
-// Рейтинг
 let sorted=[...racers].sort((a,b)=>b.d-a.d);
-
 ctx.fillStyle="rgba(0,0,0,.85)";
 ctx.fillRect(700,5,390,65);
 
@@ -139,21 +140,29 @@ ctx.font="bold 13px Arial";
 ctx.fillText((i+1)+". "+r.name,710+(i%3)*125,25+Math.floor(i/3)*25);
 });
 
-// Прогресс жолағы
 ctx.fillStyle="#444";
 ctx.fillRect(20,590,650,12);
-
 ctx.fillStyle="#e52bff";
 ctx.fillRect(20,590,650*Math.min(racers[0].d/FINISH,1),12);
 }
 
 function ui(){
-document.getElementById("distance").textContent=
-Math.floor(racers[0].d)+" м";
-document.getElementById("speed").textContent=
-Math.floor(racers[0].s)+" км/сағ";
-document.getElementById("time").textContent=
-Math.floor(elapsed)+" с";
+document.getElementById("distance").textContent=Math.floor(racers[0].d)+" м";
+document.getElementById("speed").textContent=Math.floor(racers[0].s)+" км/сағ";
+document.getElementById("time").textContent=Math.floor(elapsed)+" с";
+}
+
+function showResults(){
+let places=document.getElementById("places");
+places.innerHTML="";
+finishers.forEach((r,i)=>{
+let medals=["🥇","🥈","🥉"];
+let row=document.createElement("div");
+row.className="result-row";
+row.textContent=medals[i]+" "+(i+1)+"-ОРЫН: "+r.name;
+places.appendChild(row);
+});
+document.getElementById("results").style.display="block";
 }
 
 function frame(now){
@@ -163,31 +172,45 @@ let dt=Math.min((now-last)/1000,.05);
 last=now;
 elapsed+=dt;
 
-// Айқай деңгейіне қарай жылдамдық
-let target=volume>.035?
-Math.min(200,35+volume*1300):0;
+let target=volume>.035?Math.min(200,35+volume*1300):0;
 
+if(!racers[0].finished){
 racers[0].s+=(target-racers[0].s)*Math.min(1,dt*3);
 racers[0].d+=racers[0].s/3.6*dt;
+}
 
-// Компьютерлік қарсыластар
 racers.slice(1).forEach((r,i)=>{
+if(!r.finished){
 r.s=105+i*13+Math.sin(elapsed+i)*12;
 r.d+=r.s/3.6*dt;
+}
+});
+
+// Мәреге жеткен ойыншыларды тіркеу
+racers.forEach(r=>{
+if(!r.finished && r.d>=FINISH){
+r.d=FINISH;
+r.s=0;
+r.finished=true;
+finishers.push(r);
+}
 });
 
 draw();
 ui();
 
-let winner=[...racers].find(r=>r.d>=FINISH);
-
-if(winner){
+if(finishers.length>=3){
 running=false;
-document.getElementById("status").textContent=
-winner===racers[0]?
-"🏆 ҚҰТТЫҚТАЙМЫЗ! СЕН ЖЕҢДІҢ!":
-"🏁 ЖЕҢІМПАЗ: "+winner.name;
+showResults();
+document.getElementById("status").textContent="🏆 ҮШ ЖЕҢІМПАЗ АНЫҚТАЛДЫ!";
+if(stream)stream.getTracks().forEach(t=>t.stop());
+return;
+}
 
+if(racers.every(r=>r.finished)){
+running=false;
+showResults();
+document.getElementById("status").textContent="🏁 БАРЛЫҚ ОЙЫНШЫ МӘРЕГЕ ЖЕТТІ!";
 if(stream)stream.getTracks().forEach(t=>t.stop());
 return;
 }
@@ -198,46 +221,34 @@ animationId=requestAnimationFrame(frame);
 async function microphone(){
 try{
 stream=await navigator.mediaDevices.getUserMedia({audio:true});
-
 audioContext=new(window.AudioContext||window.webkitAudioContext)();
 analyser=audioContext.createAnalyser();
 analyser.fftSize=1024;
-
 audioContext.createMediaStreamSource(stream).connect(analyser);
 
 let data=new Uint8Array(analyser.fftSize);
 
 function listen(){
 if(!running)return;
-
 analyser.getByteTimeDomainData(data);
-
 let sum=0;
 for(let v of data)sum+=((v-128)/128)**2;
-
 volume=Math.sqrt(sum/data.length);
-
-document.getElementById("bar").style.width=
-Math.min(100,volume*500)+"%";
-
+document.getElementById("bar").style.width=Math.min(100,volume*500)+"%";
 requestAnimationFrame(listen);
 }
 
 await audioContext.resume();
-
 running=true;
 elapsed=0;
 last=performance.now();
 
-document.getElementById("status").textContent=
-"🎤 АЙҚАЙЛА! 3000 М ЖАРЫС БАСТАЛДЫ!";
-
+document.getElementById("status").textContent="🎤 АЙҚАЙЛА! 3000 М ЖАРЫС БАСТАЛДЫ!";
 listen();
 animationId=requestAnimationFrame(frame);
 
 }catch(e){
-document.getElementById("status").textContent=
-"Микрофонға рұқсат бер!";
+document.getElementById("status").textContent="Микрофонға рұқсат бер!";
 }
 }
 
@@ -247,13 +258,15 @@ if(!running)microphone();
 
 document.getElementById("restart").onclick=()=>{
 running=false;
-
 if(animationId)cancelAnimationFrame(animationId);
 if(stream)stream.getTracks().forEach(t=>t.stop());
 if(audioContext)audioContext.close();
 
-racers.forEach(r=>{r.d=0;r.s=0});
+racers.forEach(r=>{
+r.d=0;r.s=0;r.finished=false;
+});
 
+finishers=[];
 elapsed=0;
 volume=0;
 analyser=null;
@@ -262,6 +275,7 @@ audioContext=null;
 
 document.getElementById("bar").style.width="0%";
 document.getElementById("status").textContent="Жарысқа дайынсың ба?";
+document.getElementById("results").style.display="none";
 
 draw();
 ui();
