@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="kk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>SCREAM-RACE-150</title>
+<title>SCREAM-RACE-3000</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090713;color:white;font-family:Arial;text-align:center}
@@ -17,12 +16,13 @@ button{border:0;border-radius:30px;padding:15px 25px;background:linear-gradient(
 #status{margin:12px;color:#e1a0ff}
 #volume{height:9px;max-width:300px;margin:10px auto;background:#332044;border-radius:10px;overflow:hidden}
 #bar{height:100%;width:0;background:#ff36e5}
+small{color:#c5b5dc}
 </style>
 </head>
 <body>
 
 <header>
-<h1>🏎️ SCREAM-RACE-150</h1>
+<h1>🏎️ SCREAM-RACE-3000</h1>
 <div>АЙҚАЙЛА — ЖЫЛДАМДЫҚТЫ АРТТЫР!</div>
 </header>
 
@@ -30,7 +30,7 @@ button{border:0;border-radius:30px;padding:15px 25px;background:linear-gradient(
 <div>ҚАШЫҚТЫҚ<br><b id="distance">0 м</b></div>
 <div>ЖЫЛДАМДЫҚ<br><b id="speed">0 км/сағ</b></div>
 <div>УАҚЫТ<br><b id="time">0 с</b></div>
-<div>МӘРЕ<br><b>150 м</b></div>
+<div>МӘРЕ<br><b>3000 м</b></div>
 </div>
 
 <canvas id="game" width="1100" height="620"></canvas>
@@ -39,12 +39,16 @@ button{border:0;border-radius:30px;padding:15px 25px;background:linear-gradient(
 <button id="mic">🎤 МИКРОФОНДЫ ҚОСУ</button>
 <div id="status">Жарысқа дайынсың ба?</div>
 <div id="volume"><div id="bar"></div></div>
+<small>Айқайлағанда жылдамдайсың. Дауыс бәсеңдегенде баяулайсың.</small>
+<br><br>
 <button id="restart">↻ ҚАЙТА БАСТАУ</button>
 </div>
 
 <script>
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
+
+const FINISH=3000;
 
 const racers=[
 {name:"СЕН",color:"#ff1744",d:0,s:0},
@@ -56,7 +60,7 @@ const racers=[
 
 let running=false,elapsed=0,volume=0;
 let analyser,audioContext,stream,last=0;
-const finish=1000;
+let animationId=null;
 
 function car(x,y,color){
 ctx.save();
@@ -83,11 +87,13 @@ ctx.restore();
 
 function draw(){
 ctx.clearRect(0,0,1100,620);
+
 ctx.fillStyle="#18351e";
 ctx.fillRect(0,0,1100,620);
 
 for(let i=0;i<5;i++){
 let y=85+i*105;
+
 ctx.fillStyle="#292932";
 ctx.fillRect(0,y,1100,80);
 
@@ -104,30 +110,40 @@ ctx.fillStyle="white";
 ctx.font="bold 16px Arial";
 ctx.fillText(racers[i].name,10,y+25);
 
-let x=145+racers[i].d/150*850;
-car(Math.min(x,1035),y+43,racers[i].color);
+// Қозғалыс экранда солдан оңға қарай
+let progress=Math.min(racers[i].d/FINISH,1);
+let x=145+progress*850;
 
-ctx.fillStyle="#fff";
-ctx.fillRect(1055,y,5,80);
+car(x,y+43,racers[i].color);
 }
 
 ctx.fillStyle="#ffdb35";
 ctx.fillRect(1060,65,8,510);
+
 ctx.fillStyle="#fff";
 ctx.font="bold 22px Arial";
 ctx.fillText("FINISH",1010,48);
-ctx.fillStyle="#fff";
 ctx.font="bold 17px Arial";
-ctx.fillText("150 М",1015,595);
+ctx.fillText("3000 М",1015,595);
 
+// Рейтинг
 let sorted=[...racers].sort((a,b)=>b.d-a.d);
-ctx.fillStyle="rgba(0,0,0,.7)";
-ctx.fillRect(770,8,320,52);
+
+ctx.fillStyle="rgba(0,0,0,.85)";
+ctx.fillRect(700,5,390,65);
+
 sorted.forEach((r,i)=>{
 ctx.fillStyle=r.color;
 ctx.font="bold 13px Arial";
-ctx.fillText((i+1)+". "+r.name,780+i*62,28);
+ctx.fillText((i+1)+". "+r.name,710+(i%3)*125,25+Math.floor(i/3)*25);
 });
+
+// Прогресс жолағы
+ctx.fillStyle="#444";
+ctx.fillRect(20,590,650,12);
+
+ctx.fillStyle="#e52bff";
+ctx.fillRect(20,590,650*Math.min(racers[0].d/FINISH,1),12);
 }
 
 function ui(){
@@ -141,16 +157,19 @@ Math.floor(elapsed)+" с";
 
 function frame(now){
 if(!running)return;
+
 let dt=Math.min((now-last)/1000,.05);
 last=now;
 elapsed+=dt;
 
+// Айқай деңгейіне қарай жылдамдық
 let target=volume>.035?
 Math.min(200,35+volume*1300):0;
 
 racers[0].s+=(target-racers[0].s)*Math.min(1,dt*3);
 racers[0].d+=racers[0].s/3.6*dt;
 
+// Компьютерлік қарсыластар
 racers.slice(1).forEach((r,i)=>{
 r.s=105+i*13+Math.sin(elapsed+i)*12;
 r.d+=r.s/3.6*dt;
@@ -159,60 +178,90 @@ r.d+=r.s/3.6*dt;
 draw();
 ui();
 
-let winner=racers.find(r=>r.d>=150);
+let winner=[...racers].find(r=>r.d>=FINISH);
+
 if(winner){
 running=false;
 document.getElementById("status").textContent=
-winner===racers[0]?"🏆 СЕН ЖЕҢДІҢ!":"🏁 ЖЕҢІМПАЗ: "+winner.name;
+winner===racers[0]?
+"🏆 ҚҰТТЫҚТАЙМЫЗ! СЕН ЖЕҢДІҢ!":
+"🏁 ЖЕҢІМПАЗ: "+winner.name;
+
+if(stream)stream.getTracks().forEach(t=>t.stop());
 return;
 }
-requestAnimationFrame(frame);
+
+animationId=requestAnimationFrame(frame);
 }
 
 async function microphone(){
 try{
 stream=await navigator.mediaDevices.getUserMedia({audio:true});
+
 audioContext=new(window.AudioContext||window.webkitAudioContext)();
 analyser=audioContext.createAnalyser();
 analyser.fftSize=1024;
+
 audioContext.createMediaStreamSource(stream).connect(analyser);
 
 let data=new Uint8Array(analyser.fftSize);
 
 function listen(){
 if(!running)return;
+
 analyser.getByteTimeDomainData(data);
+
 let sum=0;
 for(let v of data)sum+=((v-128)/128)**2;
+
 volume=Math.sqrt(sum/data.length);
 
 document.getElementById("bar").style.width=
 Math.min(100,volume*500)+"%";
+
 requestAnimationFrame(listen);
 }
 
 await audioContext.resume();
+
 running=true;
 elapsed=0;
 last=performance.now();
-document.getElementById("status").textContent="🎤 АЙҚАЙЛА! ЖАРЫС БАСТАЛДЫ!";
+
+document.getElementById("status").textContent=
+"🎤 АЙҚАЙЛА! 3000 М ЖАРЫС БАСТАЛДЫ!";
+
 listen();
-requestAnimationFrame(frame);
+animationId=requestAnimationFrame(frame);
 
 }catch(e){
-document.getElementById("status").textContent="Микрофонға рұқсат бер!";
+document.getElementById("status").textContent=
+"Микрофонға рұқсат бер!";
 }
 }
 
-document.getElementById("mic").onclick=microphone;
+document.getElementById("mic").onclick=()=>{
+if(!running)microphone();
+};
 
 document.getElementById("restart").onclick=()=>{
 running=false;
+
+if(animationId)cancelAnimationFrame(animationId);
+if(stream)stream.getTracks().forEach(t=>t.stop());
+if(audioContext)audioContext.close();
+
 racers.forEach(r=>{r.d=0;r.s=0});
+
 elapsed=0;
 volume=0;
+analyser=null;
+stream=null;
+audioContext=null;
+
 document.getElementById("bar").style.width="0%";
 document.getElementById("status").textContent="Жарысқа дайынсың ба?";
+
 draw();
 ui();
 };
@@ -222,4 +271,3 @@ ui();
 </script>
 </body>
 </html>
-
