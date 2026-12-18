@@ -4,53 +4,125 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>SCREAM-RACE-3000</title>
+<title>SCREAM RACE 3000</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090713;color:white;font-family:Arial;text-align:center}
-header{padding:12px;background:#190d30;border-bottom:2px solid #a83cff}
-h1{margin:3px;color:#d78aff;font-size:25px}
-.info{display:flex;justify-content:space-around;padding:12px;font-size:15px}
-#game{width:100%;max-width:1100px;display:block;margin:auto;background:#142719}
-.controls{padding:14px}
-button{border:0;border-radius:30px;padding:15px 25px;background:linear-gradient(120deg,#8b28ff,#e000b9);color:white;font-weight:bold;font-size:17px}
-#status{margin:12px;color:#e1a0ff}
-#volume{height:9px;max-width:300px;margin:10px auto;background:#332044;border-radius:10px;overflow:hidden}
-#bar{height:100%;width:0;background:#ff36e5}
-small{color:#c5b5dc}
-#results{max-width:500px;margin:12px auto;padding:12px;background:#190d30;border-radius:14px;display:none}
-#results h2{color:#e1a0ff}
-.result-row{padding:9px;margin:5px;background:#302044;border-radius:9px;font-weight:bold}
+:root{--purple:#a855f7;--pink:#ec4899;--cyan:#22d3ee;--dark:#080612}
+body{
+ margin:0;color:#fff;font-family:Arial,sans-serif;text-align:center;
+ background:radial-gradient(ellipse at 50% 0%,#30104f 0%,#10091e 45%,#05040b 100%);
+ min-height:100vh
+}
+header{padding:22px 12px 16px}
+.logo{font-size:13px;letter-spacing:6px;color:#c084fc;font-weight:bold}
+h1{margin:8px 0;font-size:clamp(27px,5vw,46px);font-weight:900;letter-spacing:2px;
+ text-shadow:0 0 18px #a855f7}
+.subtitle{font-size:12px;letter-spacing:3px;color:#b9a4d3}
+.main{width:min(1200px,96%);margin:auto}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.stat{background:linear-gradient(145deg,#211333,#100b1c);border:1px solid #70409a;
+ border-radius:14px;padding:13px 5px;box-shadow:0 5px 20px #0008}
+.stat span{display:block;font-size:10px;color:#bba6d2;letter-spacing:1px;margin-bottom:7px}
+.stat b{font-size:clamp(16px,3vw,23px);color:#fff}
+.gamebox{position:relative;background:#090b13;border:1px solid #7136a0;
+ border-radius:18px;overflow:hidden;box-shadow:0 0 35px #8b2be933}
+canvas{display:block;width:100%;height:auto}
+.panel{margin:16px auto;padding:20px;background:linear-gradient(145deg,#211332,#100b1b);
+ border:1px solid #70409a;border-radius:18px;max-width:700px}
+button{border:0;border-radius:12px;padding:15px 24px;color:white;font-size:15px;
+ font-weight:900;letter-spacing:1px;cursor:pointer;transition:.2s}
+button:disabled{opacity:.35;cursor:not-allowed;filter:grayscale(1)}
+button:not(:disabled):active{transform:scale(.97)}
+.permission{background:linear-gradient(100deg,#7c3aed,#c026d3);
+ box-shadow:0 0 22px #a855f766}
+.start{background:linear-gradient(100deg,#0891b2,#16a34a);
+ box-shadow:0 0 22px #22d3ee55}
+.restart{background:#30213f;border:1px solid #8055a7;margin-top:12px}
+#status{margin:14px 0 8px;color:#e9c8ff;font-weight:bold;min-height:22px}
+#volume{height:12px;max-width:380px;margin:12px auto;background:#332044;
+ border-radius:20px;overflow:hidden;border:1px solid #75449a}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#a855f7,#f472b6);
+ box-shadow:0 0 12px #ec4899}
+.lightbox{margin:16px auto 5px;display:flex;justify-content:center;align-items:center;gap:14px}
+.traffic{background:#08070e;border:2px solid #78608f;border-radius:18px;
+ padding:10px 15px;display:flex;gap:12px;box-shadow:0 0 18px #000}
+.lamp{width:27px;height:27px;border-radius:50%;background:#292530;
+ border:2px solid #55445f;box-shadow:inset 0 0 8px #000}
+.lamp.red.on{background:#ff2525;box-shadow:0 0 18px #ff2525}
+.lamp.yellow.on{background:#ffdb32;box-shadow:0 0 18px #ffdb32}
+.lamp.green.on{background:#27f77c;box-shadow:0 0 18px #27f77c}
+#countdown{font-size:35px;font-weight:900;color:#fff;text-shadow:0 0 20px #c084fc;min-width:65px}
+#results{display:none;margin:18px auto;padding:20px;background:#160d25;
+ border:1px solid #b36bff;border-radius:18px;max-width:650px}
+#results h2{color:#e9b5ff}
+.podium{display:flex;justify-content:center;align-items:end;gap:9px;margin:20px auto 5px}
+.podium-item{flex:1;max-width:160px;border-radius:12px 12px 5px 5px;padding:14px 5px 10px;
+ background:linear-gradient(180deg,#38224f,#171020);border:1px solid #75508f}
+.podium-item.first{min-height:145px;border-color:#ffd65a}
+.podium-item.second{min-height:115px;border-color:#cbd5e1}
+.podium-item.third{min-height:95px;border-color:#cd8b55}
+.medal{font-size:32px}
+.podium-name{font-weight:bold;margin:8px 0;overflow-wrap:anywhere}
+.podium-place{font-size:11px;color:#cdb9e2}
+.note{font-size:11px;color:#a994bd;line-height:1.6}
+@media(max-width:550px){
+ .stats{gap:6px}.stat{padding:10px 2px}.stat span{font-size:8px}
+ .panel{padding:14px 9px}.lightbox{gap:5px}
+ .lamp{width:21px;height:21px}.traffic{gap:8px;padding:8px}
+ button{padding:14px 12px;font-size:13px}
+}
 </style>
 </head>
 <body>
 
 <header>
-<h1>🏎️ SCREAM-RACE-3000</h1>
-<div>АЙҚАЙЛА — ЖЫЛДАМДЫҚТЫ АРТТЫР!</div>
+ <div class="logo">VOICE POWER RACING</div>
+ <h1>🏎️ SCREAM RACE 3000</h1>
+ <div class="subtitle">АЙҚАЙЛА. ЖЫЛДАМДА. ЖЕҢІСКЕ ЖЕТ.</div>
 </header>
 
-<div class="info">
-<div>ҚАШЫҚТЫҚ<br><b id="distance">0 м</b></div>
-<div>ЖЫЛДАМДЫҚ<br><b id="speed">0 км/сағ</b></div>
-<div>УАҚЫТ<br><b id="time">0 с</b></div>
-<div>МӘРЕ<br><b>3000 м</b></div>
-</div>
+<div class="main">
+ <div class="stats">
+  <div class="stat"><span>ҚАШЫҚТЫҚ</span><b id="distance">0 м</b></div>
+  <div class="stat"><span>ЖЫЛДАМДЫҚ</span><b id="speed">0 км/сағ</b></div>
+  <div class="stat"><span>УАҚЫТ</span><b id="time">0 с</b></div>
+  <div class="stat"><span>МӘРЕ</span><b>3000 м</b></div>
+ </div>
 
-<canvas id="game" width="1100" height="620"></canvas>
+ <div class="gamebox">
+  <canvas id="game" width="1100" height="620"></canvas>
+ </div>
 
-<div id="results">
-<h2>🏆 ЖАРЫС НӘТИЖЕСІ</h2>
-<div id="places"></div>
-</div>
+ <div class="panel">
+  <div style="font-weight:900;letter-spacing:2px;color:#d8b4fe">ЖАРЫСҚА ДАЙЫНДЫҚ</div>
 
-<div class="controls">
-<button id="mic">🎤 МИКРОФОНДЫ ҚОСУ</button>
-<div id="status">Жарысқа дайынсың ба?</div>
-<div id="volume"><div id="bar"></div></div>
-<small>Айқайлағанда жылдамдайсың. Дауыс бәсеңдегенде баяулайсың.</small>
-<br><br>
-<button id="restart">↻ ҚАЙТА БАСТАУ</button>
+  <p>
+   <button class="permission" id="mic">🎤 МИКРОФОНҒА РҰҚСАТ БЕРУ</button>
+  </p>
+  <div id="status">Алдымен микрофонға рұқсат бер.</div>
+  <div id="volume"><div id="bar"></div></div>
+
+  <div class="lightbox">
+   <div class="traffic">
+    <div class="lamp red" id="red"></div>
+    <div class="lamp yellow" id="yellow"></div>
+    <div class="lamp green" id="green"></div>
+   </div>
+   <div id="countdown">---</div>
+  </div>
+
+  <p>
+   <button class="start" id="start" disabled>🏁 СТАРТ</button>
+  </p>
+  <div class="note">Микрофон дайын болған соң стартты бас. Жасыл жанғанда айқайла!</div>
+  <p><button class="restart" id="restart">↻ ҚАЙТА БАСТАУ</button></p>
+ </div>
+
+ <div id="results">
+  <h2>🏆 ЖЕҢІМПАЗДАР</h2>
+  <div class="podium" id="places"></div>
+  <div class="note">Үш орын анықталды. Жарыс аяқталды!</div>
+ </div>
 </div>
 
 <script>
@@ -59,230 +131,257 @@ const ctx=canvas.getContext("2d");
 const FINISH=3000;
 
 const racers=[
-{name:"СЕН",color:"#ff1744",d:0,s:0,finished:false},
-{name:"АСХАТ",color:"#2196ff",d:0,s:0,finished:false},
-{name:"АЙГҮЛ",color:"#b12aff",d:0,s:0,finished:false},
-{name:"ЕРЛАН",color:"#ffb300",d:0,s:0,finished:false},
-{name:"КАРИНА",color:"#00d9a0",d:0,s:0,finished:false}
+ {name:"СЕН",color:"#ff315d",d:0,s:0,finished:false},
+ {name:"АСХАТ",color:"#29a9ff",d:0,s:0,finished:false},
+ {name:"АЙГҮЛ",color:"#bd65ff",d:0,s:0,finished:false},
+ {name:"ЕРЛАН",color:"#ffb82e",d:0,s:0,finished:false},
+ {name:"КАРИНА",color:"#20e2ae",d:0,s:0,finished:false}
 ];
 
-let running=false,elapsed=0,volume=0;
+let running=false,ready=false,elapsed=0,volume=0;
 let analyser,audioContext,stream,last=0;
-let animationId=null;
+let animationId=null,countdownTimer=null;
 let finishers=[];
+let micFrame=null;
 
 function car(x,y,color){
-ctx.save();
-ctx.translate(x,y);
-ctx.shadowColor=color;
-ctx.shadowBlur=15;
-ctx.fillStyle=color;
-ctx.beginPath();
-ctx.roundRect(-35,-19,70,38,10);
-ctx.fill();
-ctx.shadowBlur=0;
-ctx.fillStyle="#171721";
-ctx.fillRect(-16,-15,30,30);
-ctx.fillStyle="#fff";
-ctx.fillRect(27,-13,6,9);
-ctx.fillRect(27,5,6,9);
-ctx.fillStyle="#111";
-ctx.fillRect(-23,-24,13,9);
-ctx.fillRect(15,-24,13,9);
-ctx.fillRect(-23,15,13,9);
-ctx.fillRect(15,15,13,9);
-ctx.restore();
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.shadowColor=color;ctx.shadowBlur=20;
+ ctx.fillStyle=color;
+ ctx.beginPath();ctx.roundRect(-37,-18,74,36,9);ctx.fill();
+ ctx.shadowBlur=0;
+ ctx.fillStyle="#171a2a";ctx.fillRect(-15,-14,30,28);
+ ctx.fillStyle="#baf5ff";ctx.fillRect(24,-11,8,8);ctx.fillRect(24,4,8,8);
+ ctx.fillStyle="#08080d";
+ ctx.fillRect(-24,-23,14,9);ctx.fillRect(14,-23,14,9);
+ ctx.fillRect(-24,14,14,9);ctx.fillRect(14,14,14,9);
+ ctx.restore();
 }
 
 function draw(){
-ctx.clearRect(0,0,1100,620);
-ctx.fillStyle="#18351e";
-ctx.fillRect(0,0,1100,620);
+ ctx.clearRect(0,0,1100,620);
+ let bg=ctx.createLinearGradient(0,0,1100,620);
+ bg.addColorStop(0,"#102b26");bg.addColorStop(1,"#080d16");
+ ctx.fillStyle=bg;ctx.fillRect(0,0,1100,620);
 
-for(let i=0;i<5;i++){
-let y=85+i*105;
-ctx.fillStyle="#292932";
-ctx.fillRect(0,y,1100,80);
+ // Жол және жолақтар
+ for(let i=0;i<5;i++){
+  let y=70+i*106;
+  ctx.fillStyle="#242631";ctx.fillRect(0,y,1100,83);
+  ctx.fillStyle="#343746";ctx.fillRect(0,y,1100,3);
+  ctx.fillStyle="#343746";ctx.fillRect(0,y+80,1100,3);
+  ctx.strokeStyle="#777b8a";ctx.lineWidth=2;
+  ctx.setLineDash([28,22]);
+  ctx.beginPath();ctx.moveTo(0,y+82);ctx.lineTo(1100,y+82);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle="#ddd";ctx.font="bold 16px Arial";
+  ctx.fillText(racers[i].name,12,y+23);
 
-ctx.strokeStyle="#777";
-ctx.lineWidth=2;
-ctx.setLineDash([25,20]);
-ctx.beginPath();
-ctx.moveTo(0,y+80);
-ctx.lineTo(1100,y+80);
-ctx.stroke();
-ctx.setLineDash([]);
+  let progress=Math.min(racers[i].d/FINISH,1);
+  let x=145+progress*850;
+  car(x,y+43,racers[i].color);
 
-ctx.fillStyle="white";
-ctx.font="bold 16px Arial";
-ctx.fillText(racers[i].name,10,y+25);
+  if(racers[i].finished){
+   ctx.fillStyle="#ffe28a";ctx.font="bold 14px Arial";
+   let place=finishers.indexOf(racers[i])+1;
+   ctx.fillText(["🥇","🥈","🥉"][place-1]||"✓",x-8,y+12);
+  }
+ }
 
-let progress=Math.min(racers[i].d/FINISH,1);
-let x=145+progress*850;
-car(x,y+43,racers[i].color);
+ // Финиш сызығы
+ ctx.fillStyle="#fff";
+ for(let y=70;y<600;y+=24){
+  ctx.fillRect(1050,y,10,12);
+  ctx.fillStyle="#111";ctx.fillRect(1060,y,10,12);
+  ctx.fillStyle="#fff";
+ }
+ ctx.font="bold 22px Arial";ctx.fillStyle="#fff";
+ ctx.fillText("FINISH",1005,48);
+ ctx.font="bold 17px Arial";ctx.fillText("3000 М",1010,612);
+
+ // Жол үстіндегі жарық
+ ctx.fillStyle="rgba(180,70,255,.12)";
+ ctx.fillRect(0,0,1100,5);
+
+ // Рейтинг
+ let sorted=[...racers].sort((a,b)=>b.d-a.d);
+ ctx.fillStyle="rgba(5,4,13,.88)";
+ ctx.beginPath();ctx.roundRect(700,7,390,58,10);ctx.fill();
+ sorted.forEach((r,i)=>{
+  ctx.fillStyle=r.color;ctx.font="bold 13px Arial";
+  ctx.fillText((i+1)+". "+r.name,710+(i%3)*125,28+Math.floor(i/3)*22);
+ });
+
+ // Ойыншы прогресі
+ ctx.fillStyle="#353044";ctx.fillRect(20,600,650,9);
+ ctx.fillStyle="#d946ef";
+ ctx.fillRect(20,600,650*Math.min(racers[0].d/FINISH,1),9);
 }
 
-ctx.fillStyle="#ffdb35";
-ctx.fillRect(1060,65,8,510);
-ctx.fillStyle="#fff";
-ctx.font="bold 22px Arial";
-ctx.fillText("FINISH",1010,48);
-ctx.font="bold 17px Arial";
-ctx.fillText("3000 М",1015,595);
-
-let sorted=[...racers].sort((a,b)=>b.d-a.d);
-ctx.fillStyle="rgba(0,0,0,.85)";
-ctx.fillRect(700,5,390,65);
-
-sorted.forEach((r,i)=>{
-ctx.fillStyle=r.color;
-ctx.font="bold 13px Arial";
-ctx.fillText((i+1)+". "+r.name,710+(i%3)*125,25+Math.floor(i/3)*25);
-});
-
-ctx.fillStyle="#444";
-ctx.fillRect(20,590,650,12);
-ctx.fillStyle="#e52bff";
-ctx.fillRect(20,590,650*Math.min(racers[0].d/FINISH,1),12);
+function updateUI(){
+ document.getElementById("distance").textContent=Math.floor(racers[0].d)+" м";
+ document.getElementById("speed").textContent=Math.floor(racers[0].s)+" км/сағ";
+ document.getElementById("time").textContent=Math.floor(elapsed)+" с";
 }
 
-function ui(){
-document.getElementById("distance").textContent=Math.floor(racers[0].d)+" м";
-document.getElementById("speed").textContent=Math.floor(racers[0].s)+" км/сағ";
-document.getElementById("time").textContent=Math.floor(elapsed)+" с";
+function lights(red,yellow,green){
+ document.getElementById("red").classList.toggle("on",red);
+ document.getElementById("yellow").classList.toggle("on",yellow);
+ document.getElementById("green").classList.toggle("on",green);
+}
+
+function listen(){
+ if(!ready||!analyser)return;
+ const data=new Uint8Array(analyser.fftSize);
+ function loop(){
+  if(!ready)return;
+  analyser.getByteTimeDomainData(data);
+  let sum=0;
+  for(let v of data)sum+=((v-128)/128)**2;
+  volume=Math.sqrt(sum/data.length);
+  document.getElementById("bar").style.width=Math.min(100,volume*500)+"%";
+  micFrame=requestAnimationFrame(loop);
+ }
+ loop();
+}
+
+async function enableMic(){
+ const btn=document.getElementById("mic");
+ btn.disabled=true;
+ document.getElementById("status").textContent="Микрофонға рұқсат сұралып жатыр...";
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  audioContext=new(window.AudioContext||window.webkitAudioContext)();
+  analyser=audioContext.createAnalyser();
+  analyser.fftSize=1024;
+  audioContext.createMediaStreamSource(stream).connect(analyser);
+  await audioContext.resume();
+  ready=true;
+  listen();
+  document.getElementById("status").textContent="✓ МИКРОФОН ДАЙЫН! ЕНДІ СТАРТТЫ БАС.";
+  btn.textContent="✓ МИКРОФОН ДАЙЫН";
+  document.getElementById("start").disabled=false;
+ }catch(e){
+  document.getElementById("status").textContent="Микрофонға рұқсат берілмеді. Браузер баптауынан рұқсат бер.";
+  btn.disabled=false;
+ }
 }
 
 function showResults(){
-let places=document.getElementById("places");
-places.innerHTML="";
-finishers.forEach((r,i)=>{
-let medals=["🥇","🥈","🥉"];
-let row=document.createElement("div");
-row.className="result-row";
-row.textContent=medals[i]+" "+(i+1)+"-ОРЫН: "+r.name;
-places.appendChild(row);
-});
-document.getElementById("results").style.display="block";
+ const places=document.getElementById("places");
+ places.innerHTML="";
+ const order=[
+  {medal:"🥈",cls:"second",place:"2-ОРЫН"},
+  {medal:"🥇",cls:"first",place:"1-ОРЫН"},
+  {medal:"🥉",cls:"third",place:"3-ОРЫН"}
+ ];
+ const display=[finishers[1],finishers[0],finishers[2]];
+ display.forEach((r,i)=>{
+  const item=document.createElement("div");
+  item.className="podium-item "+order[i].cls;
+  item.innerHTML='<div class="medal">'+order[i].medal+'</div>'+
+   '<div class="podium-name"></div><div class="podium-place">'+order[i].place+'</div>';
+  item.querySelector(".podium-name").textContent=r.name;
+  places.appendChild(item);
+ });
+ document.getElementById("results").style.display="block";
 }
 
 function frame(now){
-if(!running)return;
+ if(!running)return;
+ let dt=Math.min((now-last)/1000,.05);
+ last=now;elapsed+=dt;
 
-let dt=Math.min((now-last)/1000,.05);
-last=now;
-elapsed+=dt;
+ // Микрофон арқылы басқару
+ if(!racers[0].finished){
+  let target=volume>.035?Math.min(200,35+volume*1300):0;
+  racers[0].s+=(target-racers[0].s)*Math.min(1,dt*3);
+  racers[0].d+=racers[0].s/3.6*dt;
+ }
 
-let target=volume>.035?Math.min(200,35+volume*1300):0;
+ // Компьютерлік қарсыластар
+ racers.slice(1).forEach((r,i)=>{
+  if(!r.finished){
+   r.s=105+i*13+Math.sin(elapsed+i)*12;
+   r.d+=r.s/3.6*dt;
+  }
+ });
 
-if(!racers[0].finished){
-racers[0].s+=(target-racers[0].s)*Math.min(1,dt*3);
-racers[0].d+=racers[0].s/3.6*dt;
+ // Мәреге жеткендерді кезекпен тіркеу
+ racers.forEach(r=>{
+  if(!r.finished&&r.d>=FINISH){
+   r.d=FINISH;r.s=0;r.finished=true;
+   finishers.push(r);
+  }
+ });
+
+ draw();updateUI();
+
+ if(finishers.length>=3){
+  running=false;
+  showResults();
+  document.getElementById("status").textContent="🏆 ҮШ ЖЕҢІМПАЗ АНЫҚТАЛДЫ!";
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  ready=false;
+  if(micFrame)cancelAnimationFrame(micFrame);
+  return;
+ }
+ animationId=requestAnimationFrame(frame);
 }
 
-racers.slice(1).forEach((r,i)=>{
-if(!r.finished){
-r.s=105+i*13+Math.sin(elapsed+i)*12;
-r.d+=r.s/3.6*dt;
-}
-});
+async function startRace(){
+ if(!ready)return;
+ document.getElementById("start").disabled=true;
+ document.getElementById("mic").disabled=true;
+ document.getElementById("status").textContent="ЖАРЫСҚА ДАЙЫНДАЛ!";
+ const count=document.getElementById("countdown");
 
-// Мәреге жеткен ойыншыларды тіркеу
-racers.forEach(r=>{
-if(!r.finished && r.d>=FINISH){
-r.d=FINISH;
-r.s=0;
-r.finished=true;
-finishers.push(r);
-}
-});
+ // Қызыл — 3
+ lights(true,false,false);count.textContent="3";
+ await new Promise(r=>countdownTimer=setTimeout(r,1000));
+ // Сары — 2
+ lights(false,true,false);count.textContent="2";
+ await new Promise(r=>countdownTimer=setTimeout(r,1000));
+ // Жасыл — 1
+ lights(false,false,true);count.textContent="1";
+ await new Promise(r=>countdownTimer=setTimeout(r,1000));
 
-draw();
-ui();
-
-if(finishers.length>=3){
-running=false;
-showResults();
-document.getElementById("status").textContent="🏆 ҮШ ЖЕҢІМПАЗ АНЫҚТАЛДЫ!";
-if(stream)stream.getTracks().forEach(t=>t.stop());
-return;
+ if(!ready)return;
+ count.textContent="GO!";
+ document.getElementById("status").textContent="🏁 ЖАРЫС БАСТАЛДЫ! АЙҚАЙЛА!";
+ running=true;elapsed=0;last=performance.now();
+ animationId=requestAnimationFrame(frame);
 }
 
-if(racers.every(r=>r.finished)){
-running=false;
-showResults();
-document.getElementById("status").textContent="🏁 БАРЛЫҚ ОЙЫНШЫ МӘРЕГЕ ЖЕТТІ!";
-if(stream)stream.getTracks().forEach(t=>t.stop());
-return;
+function resetGame(){
+ running=false;
+ ready=false;
+ if(animationId)cancelAnimationFrame(animationId);
+ if(micFrame)cancelAnimationFrame(micFrame);
+ if(countdownTimer)clearTimeout(countdownTimer);
+ if(stream)stream.getTracks().forEach(t=>t.stop());
+ if(audioContext){audioContext.close();}
+
+ racers.forEach(r=>{r.d=0;r.s=0;r.finished=false;});
+ finishers=[];
+ elapsed=0;volume=0;analyser=null;stream=null;audioContext=null;
+ document.getElementById("bar").style.width="0%";
+ document.getElementById("status").textContent="Алдымен микрофонға рұқсат бер.";
+ document.getElementById("countdown").textContent="---";
+ document.getElementById("results").style.display="none";
+ document.getElementById("mic").disabled=false;
+ document.getElementById("mic").textContent="🎤 МИКРОФОНҒА РҰҚСАТ БЕРУ";
+ document.getElementById("start").disabled=true;
+ lights(false,false,false);
+ draw();updateUI();
 }
 
-animationId=requestAnimationFrame(frame);
-}
+document.getElementById("mic").onclick=enableMic;
+document.getElementById("start").onclick=startRace;
+document.getElementById("restart").onclick=resetGame;
 
-async function microphone(){
-try{
-stream=await navigator.mediaDevices.getUserMedia({audio:true});
-audioContext=new(window.AudioContext||window.webkitAudioContext)();
-analyser=audioContext.createAnalyser();
-analyser.fftSize=1024;
-audioContext.createMediaStreamSource(stream).connect(analyser);
-
-let data=new Uint8Array(analyser.fftSize);
-
-function listen(){
-if(!running)return;
-analyser.getByteTimeDomainData(data);
-let sum=0;
-for(let v of data)sum+=((v-128)/128)**2;
-volume=Math.sqrt(sum/data.length);
-document.getElementById("bar").style.width=Math.min(100,volume*500)+"%";
-requestAnimationFrame(listen);
-}
-
-await audioContext.resume();
-running=true;
-elapsed=0;
-last=performance.now();
-
-document.getElementById("status").textContent="🎤 АЙҚАЙЛА! 3000 М ЖАРЫС БАСТАЛДЫ!";
-listen();
-animationId=requestAnimationFrame(frame);
-
-}catch(e){
-document.getElementById("status").textContent="Микрофонға рұқсат бер!";
-}
-}
-
-document.getElementById("mic").onclick=()=>{
-if(!running)microphone();
-};
-
-document.getElementById("restart").onclick=()=>{
-running=false;
-if(animationId)cancelAnimationFrame(animationId);
-if(stream)stream.getTracks().forEach(t=>t.stop());
-if(audioContext)audioContext.close();
-
-racers.forEach(r=>{
-r.d=0;r.s=0;r.finished=false;
-});
-
-finishers=[];
-elapsed=0;
-volume=0;
-analyser=null;
-stream=null;
-audioContext=null;
-
-document.getElementById("bar").style.width="0%";
-document.getElementById("status").textContent="Жарысқа дайынсың ба?";
-document.getElementById("results").style.display="none";
-
-draw();
-ui();
-};
-
-draw();
-ui();
+draw();updateUI();
 </script>
 </body>
 </html>
