@@ -3,22 +3,20 @@
 <html lang="kk">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>SCREAM-RACE-150</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080515;color:white;font-family:Arial,sans-serif;text-align:center}
-header{padding:15px;background:#170c2d;border-bottom:2px solid #a83cff}
-h1{color:#d58aff;margin:5px;font-size:25px}
-.stats{display:flex;justify-content:space-around;padding:15px;font-size:17px}
-.game{width:min(100%,650px);margin:auto;position:relative}
-canvas{width:100%;display:block;background:#15151e}
-.controls{padding:18px;background:#10091f}
-button{background:linear-gradient(120deg,#9c27ff,#e000bb);color:white;border:0;border-radius:30px;padding:16px 28px;font-size:18px;font-weight:bold;cursor:pointer}
-#status{color:#d58aff;margin:12px}
-#volume{height:10px;background:#302044;border-radius:10px;overflow:hidden;margin:15px auto;max-width:300px}
-#bar{height:100%;width:0;background:#e52bff}
-small{color:#c5b5dc}
+body{margin:0;background:#090713;color:white;font-family:Arial;text-align:center}
+header{padding:12px;background:#190d30;border-bottom:2px solid #a83cff}
+h1{margin:3px;color:#d78aff;font-size:25px}
+.info{display:flex;justify-content:space-around;padding:12px;font-size:15px}
+#game{width:100%;max-width:1100px;display:block;margin:auto;background:#142719}
+.controls{padding:14px}
+button{border:0;border-radius:30px;padding:15px 25px;background:linear-gradient(120deg,#8b28ff,#e000b9);color:white;font-weight:bold;font-size:17px}
+#status{margin:12px;color:#e1a0ff}
+#volume{height:9px;max-width:300px;margin:10px auto;background:#332044;border-radius:10px;overflow:hidden}
+#bar{height:100%;width:0;background:#ff36e5}
 </style>
 </head>
 <body>
@@ -28,22 +26,19 @@ small{color:#c5b5dc}
 <div>АЙҚАЙЛА — ЖЫЛДАМДЫҚТЫ АРТТЫР!</div>
 </header>
 
-<div class="stats">
+<div class="info">
 <div>ҚАШЫҚТЫҚ<br><b id="distance">0 м</b></div>
 <div>ЖЫЛДАМДЫҚ<br><b id="speed">0 км/сағ</b></div>
-<div>УАҚЫТ<br><b id="time">0</b></div>
+<div>УАҚЫТ<br><b id="time">0 с</b></div>
+<div>МӘРЕ<br><b>150 м</b></div>
 </div>
 
-<div class="game">
-<canvas id="game" width="650" height="950"></canvas>
-</div>
+<canvas id="game" width="1100" height="620"></canvas>
 
 <div class="controls">
 <button id="mic">🎤 МИКРОФОНДЫ ҚОСУ</button>
 <div id="status">Жарысқа дайынсың ба?</div>
 <div id="volume"><div id="bar"></div></div>
-<small>Айқайлағанда көлік жылдамдайды. Дауыс бәсеңдегенде баяулайды.</small>
-<br><br>
 <button id="restart">↻ ҚАЙТА БАСТАУ</button>
 </div>
 
@@ -52,101 +47,96 @@ const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
 
 const racers=[
-{name:"СЕН",color:"#ff1744",x:325,d:0,s:0},
-{name:"АСХАТ",color:"#2196ff",x:195,d:0,s:0},
-{name:"АЙГҮЛ",color:"#a020f0",x:455,d:0,s:0},
-{name:"ЕРЛАН",color:"#ffb300",x:260,d:0,s:0},
-{name:"КАРИНА",color:"#00d9a0",x:390,d:0,s:0}
+{name:"СЕН",color:"#ff1744",d:0,s:0},
+{name:"АСХАТ",color:"#2196ff",d:0,s:0},
+{name:"АЙГҮЛ",color:"#b12aff",d:0,s:0},
+{name:"ЕРЛАН",color:"#ffb300",d:0,s:0},
+{name:"КАРИНА",color:"#00d9a0",d:0,s:0}
 ];
 
-let running=false,finished=false;
-let audioContext,analyser,micStream;
-let volume=0,elapsed=0,roadOffset=0;
-let last=0;
+let running=false,elapsed=0,volume=0;
+let analyser,audioContext,stream,last=0;
+const finish=1000;
 
-function drawCar(x,y,color,name){
+function car(x,y,color){
 ctx.save();
 ctx.translate(x,y);
 ctx.shadowColor=color;
-ctx.shadowBlur=18;
+ctx.shadowBlur=15;
 ctx.fillStyle=color;
 ctx.beginPath();
-ctx.roundRect(-20,-36,40,72,10);
+ctx.roundRect(-35,-19,70,38,10);
 ctx.fill();
 ctx.shadowBlur=0;
-ctx.fillStyle="#111";
-ctx.fillRect(-14,-20,28,19);
-ctx.fillRect(-14,10,28,16);
+ctx.fillStyle="#171721";
+ctx.fillRect(-16,-15,30,30);
 ctx.fillStyle="#fff";
-ctx.fillRect(-15,-31,8,5);
-ctx.fillRect(7,-31,8,5);
+ctx.fillRect(27,-13,6,9);
+ctx.fillRect(27,5,6,9);
+ctx.fillStyle="#111";
+ctx.fillRect(-23,-24,13,9);
+ctx.fillRect(15,-24,13,9);
+ctx.fillRect(-23,15,13,9);
+ctx.fillRect(15,15,13,9);
 ctx.restore();
 }
 
 function draw(){
-ctx.clearRect(0,0,650,950);
+ctx.clearRect(0,0,1100,620);
+ctx.fillStyle="#18351e";
+ctx.fillRect(0,0,1100,620);
 
-ctx.fillStyle="#102516";
-ctx.fillRect(0,0,650,950);
-
-ctx.fillStyle="#25252e";
-ctx.fillRect(90,0,470,950);
-
-ctx.strokeStyle="#ffcc33";
-ctx.lineWidth=5;
-ctx.beginPath();
-ctx.moveTo(90,0);ctx.lineTo(90,950);
-ctx.moveTo(560,0);ctx.lineTo(560,950);
-ctx.stroke();
+for(let i=0;i<5;i++){
+let y=85+i*105;
+ctx.fillStyle="#292932";
+ctx.fillRect(0,y,1100,80);
 
 ctx.strokeStyle="#777";
-ctx.lineWidth=3;
-ctx.setLineDash([30,25]);
-
-for(let i=1;i<4;i++){
+ctx.lineWidth=2;
+ctx.setLineDash([25,20]);
 ctx.beginPath();
-ctx.moveTo(90+i*117.5,0);
-ctx.lineTo(90+i*117.5,950);
-ctx.lineDashOffset=roadOffset;
+ctx.moveTo(0,y+80);
+ctx.lineTo(1100,y+80);
 ctx.stroke();
-}
 ctx.setLineDash([]);
 
-racers.forEach((r,i)=>{
-let y=790-(r.d/150)*680;
-y=Math.max(65,y);
-drawCar(r.x,y,r.color,r.name);
-
 ctx.fillStyle="white";
-ctx.font="bold 14px Arial";
-ctx.textAlign="center";
-ctx.fillText(r.name,r.x,y+52);
-});
+ctx.font="bold 16px Arial";
+ctx.fillText(racers[i].name,10,y+25);
+
+let x=145+racers[i].d/150*850;
+car(Math.min(x,1035),y+43,racers[i].color);
 
 ctx.fillStyle="#fff";
-ctx.font="bold 25px Arial";
-ctx.fillText("🏁 150 М",325,35);
+ctx.fillRect(1055,y,5,80);
 }
 
-function updateUI(){
+ctx.fillStyle="#ffdb35";
+ctx.fillRect(1060,65,8,510);
+ctx.fillStyle="#fff";
+ctx.font="bold 22px Arial";
+ctx.fillText("FINISH",1010,48);
+ctx.fillStyle="#fff";
+ctx.font="bold 17px Arial";
+ctx.fillText("150 М",1015,595);
+
+let sorted=[...racers].sort((a,b)=>b.d-a.d);
+ctx.fillStyle="rgba(0,0,0,.7)";
+ctx.fillRect(770,8,320,52);
+sorted.forEach((r,i)=>{
+ctx.fillStyle=r.color;
+ctx.font="bold 13px Arial";
+ctx.fillText((i+1)+". "+r.name,780+i*62,28);
+});
+}
+
+function ui(){
 document.getElementById("distance").textContent=
 Math.floor(racers[0].d)+" м";
 document.getElementById("speed").textContent=
 Math.floor(racers[0].s)+" км/сағ";
 document.getElementById("time").textContent=
 Math.floor(elapsed)+" с";
-
-let sorted=[...racers].sort((a,b)=>b.d-a.d);
-ctx.fillStyle="rgba(0,0,0,.7)";
-ctx.fillRect(8,55,75,210);
-ctx.fillStyle="#fff";
-ctx.font="bold 15px Arial";
-ctx.textAlign="left";
-ctx.fillText("РЕЙТИНГ",15,77);
-sorted.forEach((r,i)=>{
-ctx.fillStyle=r.color;
-ctx.fillText((i+1)+". "+r.name,15,105+i*30);
-});
 }
 
 function frame(now){
@@ -154,26 +144,24 @@ if(!running)return;
 let dt=Math.min((now-last)/1000,.05);
 last=now;
 elapsed+=dt;
-roadOffset=(roadOffset+300*dt)%55;
 
-// Дауыс қатты болған сайын жылдамдық артады
-let target=volume>0.06?Math.min(220,40+volume*900):0;
+let target=volume>.035?
+Math.min(200,35+volume*1300):0;
+
 racers[0].s+=(target-racers[0].s)*Math.min(1,dt*3);
 racers[0].d+=racers[0].s/3.6*dt;
 
-// Компьютерлік қарсыластар
 racers.slice(1).forEach((r,i)=>{
-r.s=105+i*12+Math.sin(elapsed*.8+i)*18;
+r.s=105+i*13+Math.sin(elapsed+i)*12;
 r.d+=r.s/3.6*dt;
 });
 
 draw();
-updateUI();
+ui();
 
-if(racers.some(r=>r.d>=150)){
+let winner=racers.find(r=>r.d>=150);
+if(winner){
 running=false;
-finished=true;
-let winner=[...racers].sort((a,b)=>b.d-a.d)[0];
 document.getElementById("status").textContent=
 winner===racers[0]?"🏆 СЕН ЖЕҢДІҢ!":"🏁 ЖЕҢІМПАЗ: "+winner.name;
 return;
@@ -181,59 +169,57 @@ return;
 requestAnimationFrame(frame);
 }
 
-async function startMic(){
+async function microphone(){
 try{
-micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+stream=await navigator.mediaDevices.getUserMedia({audio:true});
 audioContext=new(window.AudioContext||window.webkitAudioContext)();
 analyser=audioContext.createAnalyser();
 analyser.fftSize=1024;
-audioContext.createMediaStreamSource(micStream).connect(analyser);
-const data=new Uint8Array(analyser.fftSize);
+audioContext.createMediaStreamSource(stream).connect(analyser);
 
-function readVolume(){
+let data=new Uint8Array(analyser.fftSize);
+
+function listen(){
 if(!running)return;
 analyser.getByteTimeDomainData(data);
 let sum=0;
-for(let v of data){
-let n=(v-128)/128;
-sum+=n*n;
-}
+for(let v of data)sum+=((v-128)/128)**2;
 volume=Math.sqrt(sum/data.length);
+
 document.getElementById("bar").style.width=
 Math.min(100,volume*500)+"%";
-requestAnimationFrame(readVolume);
+requestAnimationFrame(listen);
 }
 
-if(audioContext.state==="suspended")await audioContext.resume();
+await audioContext.resume();
 running=true;
-finished=false;
+elapsed=0;
 last=performance.now();
 document.getElementById("status").textContent="🎤 АЙҚАЙЛА! ЖАРЫС БАСТАЛДЫ!";
-readVolume();
+listen();
 requestAnimationFrame(frame);
 
 }catch(e){
-document.getElementById("status").textContent=
-"Микрофонға рұқсат берілмеді. Браузер баптауын тексер.";
+document.getElementById("status").textContent="Микрофонға рұқсат бер!";
 }
 }
 
-document.getElementById("mic").onclick=startMic;
+document.getElementById("mic").onclick=microphone;
 
 document.getElementById("restart").onclick=()=>{
 running=false;
 racers.forEach(r=>{r.d=0;r.s=0});
 elapsed=0;
 volume=0;
-finished=false;
-document.getElementById("bar").style.width="0";
+document.getElementById("bar").style.width="0%";
 document.getElementById("status").textContent="Жарысқа дайынсың ба?";
 draw();
-updateUI();
+ui();
 };
 
 draw();
-updateUI();
+ui();
 </script>
 </body>
 </html>
+
