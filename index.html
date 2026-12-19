@@ -44,8 +44,23 @@ h1{font-size:clamp(25px,5vw,44px);text-shadow:0 0 18px #a855f7}
 }
 .stat span{display:block;font-size:10px;color:#bba6d2;margin-bottom:6px}
 .stat b{font-size:clamp(14px,3vw,22px)}
-.gamebox{background:#090b13;border:1px solid #7136a0;border-radius:14px;overflow:hidden}
-canvas{display:block;width:100%;height:auto}
+
+.gamebox{
+ background:#090b13;
+ border:1px solid #7136a0;
+ border-radius:14px;
+ overflow-y:auto;
+ overflow-x:hidden;
+ max-height:650px;
+ scrollbar-width:thin;
+ scrollbar-color:#a855f7 #171020;
+}
+canvas{
+ display:block;
+ width:100%;
+ height:4200px;
+}
+
 .panel{margin:15px auto;padding:18px;max-width:700px}
 button{
  border:0;border-radius:12px;padding:14px 22px;color:white;
@@ -66,9 +81,17 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .lamp.green.on{background:#27f77c;box-shadow:0 0 16px #27f77c}
 #countdown{font-size:32px;font-weight:900;min-width:65px}
 .note{font-size:11px;color:#a994bd;line-height:1.6}
+
 #ranking{margin:15px auto;max-width:900px;padding:12px}
-.rank-list{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-height:350px;overflow:auto}
+.rank-list{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:5px;
+ max-height:350px;
+ overflow:auto
+}
 .rank-row{display:flex;justify-content:space-between;gap:5px;background:#261837;padding:8px;border-radius:6px;font-size:11px}
+
 #results{display:none;margin:18px auto;padding:20px;background:#160d25;border:1px solid #b36bff;border-radius:18px;max-width:650px}
 #places{font-size:18px;line-height:2}
 
@@ -114,23 +137,14 @@ button:disabled{opacity:.35;cursor:not-allowed}
 
 <div class="main">
 
-<!-- ОЙЫНШЫ АТЫН ЕНГІЗУ -->
 <div class="name-panel" id="namePanel">
  <h3>🏎️ ЖАРЫСҚА ҚОСЫЛУ</h3>
  <p>Өз атыңызды енгізіңіз:</p>
- <input
-  id="playerName"
-  type="text"
-  maxlength="16"
-  autocomplete="nickname"
-  placeholder="Атыңызды жазыңыз"
- >
- <button class="join-btn" id="joinBtn" type="button">
-  ОЙЫНҒА ҚОСЫЛУ
- </button>
+ <input id="playerName" type="text" maxlength="16"
+ autocomplete="nickname" placeholder="Атыңызды жазыңыз">
+ <button class="join-btn" id="joinBtn" type="button">ОЙЫНҒА ҚОСЫЛУ</button>
 </div>
 
-<!-- QR КОД -->
 <div class="qr-panel">
  <h3>📱 ТЕЛЕФОНМЕН ҚОСЫЛУ</h3>
  <div id="qrCode"></div>
@@ -146,8 +160,15 @@ button:disabled{opacity:.35;cursor:not-allowed}
  <div class="stat"><span>ҚАТЫСУШЫ</span><b id="count">0/100</b></div>
 </div>
 
+<div style="color:#d8b4fe;font-weight:bold;margin:12px">
+ 🏁 ЖАРЫС ЖОЛЫ — 100 ОРЫН
+ <div style="font-size:10px;color:#a994bd;margin-top:5px">
+ Әр ойыншының өз тұрақты жолы бар. Төмен қарай сырғытыңыз.
+ </div>
+</div>
+
 <div class="gamebox">
- <canvas id="game" width="1100" height="900"></canvas>
+ <canvas id="game" width="1100" height="4200"></canvas>
 </div>
 
 <div id="ranking">
@@ -212,6 +233,8 @@ const db=getDatabase(app);
 
 const FINISH=3000;
 const MAX=100;
+const ROW=42;
+const TRACK_HEIGHT=MAX*ROW;
 const GAME_URL=location.origin+location.pathname;
 
 const colors=[
@@ -293,8 +316,6 @@ async function joinGame(playerName){
   uid=result.user.uid;
   myName=playerName;
 
-  let joined=false;
-
   for(let i=1;i<=MAX;i++){
    const slot=ref(db,"slots/"+i);
 
@@ -306,12 +327,11 @@ async function joinGame(playerName){
 
    if(claim.committed && claim.snapshot.val()===uid){
     mySlot=i;
-    joined=true;
     break;
    }
   }
 
-  if(!joined){
+  if(!mySlot){
    status("Орын жоқ! 100 ойыншы толды.");
    return false;
   }
@@ -381,9 +401,7 @@ async function joinGame(playerName){
 }
 
 /* КӨЛІК */
-function car(x,y,color){
- const ctx=$("game").getContext("2d");
-
+function car(ctx,x,y,color){
  ctx.save();
  ctx.translate(x,y);
  ctx.fillStyle=color;
@@ -404,47 +422,106 @@ function car(x,y,color){
  ctx.restore();
 }
 
-/* ЖАРЫС ЖОЛЫ */
+/* ТҰРАҚТЫ 100 ЖОЛДЫҚ ЖАРЫС КЕСТЕСІ */
 function draw(){
  const canvas=$("game");
+ const W=canvas.clientWidth || 1100;
+ const H=TRACK_HEIGHT;
+ const DPR=window.devicePixelRatio || 1;
+
+ const pixelW=Math.round(W*DPR);
+ const pixelH=Math.round(H*DPR);
+
+ if(canvas.width!==pixelW || canvas.height!==pixelH){
+  canvas.width=pixelW;
+  canvas.height=pixelH;
+ }
+
  const ctx=canvas.getContext("2d");
+ ctx.setTransform(DPR,0,0,DPR,0,0);
 
- ctx.clearRect(0,0,1100,900);
+ ctx.clearRect(0,0,W,H);
 
- const bg=ctx.createLinearGradient(0,0,1100,900);
+ const bg=ctx.createLinearGradient(0,0,W,H);
  bg.addColorStop(0,"#102b26");
  bg.addColorStop(1,"#080d16");
 
  ctx.fillStyle=bg;
- ctx.fillRect(0,0,1100,900);
+ ctx.fillRect(0,0,W,H);
 
- const list=Object.values(players).sort((a,b)=>a.slot-b.slot);
- const total=Math.max(list.length,1);
- const rowHeight=900/total;
+ const LEFT=W*0.23;
+ const FINISH_LINE=W-35;
 
- list.forEach((p,i)=>{
-  const y=i*rowHeight;
-  const centerY=y+rowHeight/2;
+ // Нақты ойыншыларды нөмірі бойынша орналастыру
+ const slotMap={};
 
-  ctx.fillStyle=i%2===0?"#252936":"#20232f";
-  ctx.fillRect(0,y,1100,rowHeight);
-
-  ctx.fillStyle="#cbd5e1";
-  ctx.font="bold 13px Arial";
-  ctx.fillText((p.name||"Ойыншы").slice(0,16),5,centerY+4);
-
-  const x=180+Math.min((p.d||0)/FINISH,1)*850;
-  car(x,centerY,colors[(p.slot-1)%colors.length]);
+ Object.values(players).forEach(p=>{
+  if(p.slot)slotMap[p.slot]=p;
  });
 
- ctx.fillStyle="#fff";
- ctx.fillRect(180,0,2,900);
+ // ӘРҚАШАН 100 ТҰРАҚТЫ ЖОЛ
+ for(let slot=1;slot<=MAX;slot++){
 
- for(let y=0;y<900;y+=12){
-  ctx.fillStyle="#fff";
-  ctx.fillRect(1030,y,5,6);
-  ctx.fillStyle="#111";
-  ctx.fillRect(1030,y+6,5,6);
+  const y=(slot-1)*ROW;
+  const centerY=y+ROW/2;
+  const p=slotMap[slot];
+
+  // Жол түсі
+  ctx.fillStyle=slot%2===0?"#252936":"#20232f";
+  ctx.fillRect(0,y,W,ROW);
+
+  // Жол шекарасы
+  ctx.strokeStyle="#454052";
+  ctx.lineWidth=.6;
+  ctx.beginPath();
+  ctx.moveTo(0,y+ROW);
+  ctx.lineTo(W,y+ROW);
+  ctx.stroke();
+
+  // Нөмір
+  ctx.fillStyle="#a78bfa";
+  ctx.font="bold 11px Arial";
+  ctx.fillText(String(slot).padStart(3,"0"),5,centerY+4);
+
+  // Аты
+  ctx.fillStyle=p?"#ffffff":"#777080";
+  ctx.font=p?"bold 12px Arial":"11px Arial";
+
+  const name=p
+   ?(p.name||"Ойыншы").slice(0,16)
+   :"БОС ОРЫН";
+
+  ctx.fillText(name,43,centerY+4);
+
+  // Бастау сызығы
+  ctx.fillStyle="#ffffff";
+  ctx.fillRect(LEFT,y,1,ROW);
+
+  // Мәре сызығы
+  ctx.fillStyle="#facc15";
+  ctx.fillRect(FINISH_LINE,y,3,ROW);
+
+  // Тек нақты қосылған ойыншылардың көлігі
+  if(p){
+   const progress=Math.min((p.d||0)/FINISH,1);
+   const x=LEFT+progress*(FINISH_LINE-LEFT-20);
+
+   car(
+    ctx,
+    x,
+    centerY,
+    colors[(slot-1)%colors.length]
+   );
+  }
+ }
+
+ // Мәре жолағы
+ for(let y=0;y<H;y+=12){
+  ctx.fillStyle="#ffffff";
+  ctx.fillRect(FINISH_LINE,y,5,6);
+
+  ctx.fillStyle="#111111";
+  ctx.fillRect(FINISH_LINE,y+6,5,6);
  }
 }
 
@@ -549,7 +626,7 @@ function listen(){
  loop();
 }
 
-/* СТАРТ */
+/* ОРТАҚ СТАРТ */
 async function startRace(){
  if(!ready||!uid)return;
 
