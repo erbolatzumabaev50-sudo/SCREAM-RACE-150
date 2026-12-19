@@ -174,7 +174,9 @@ async function joinGame(){
    const slot=ref(db,"slots/"+i);
 
    const claim=await runTransaction(slot,current=>{
-    return current===null?uid:current;
+  if(current===null) return uid;
+  if(current===uid) return uid;
+  return;
    });
 
    if(claim.committed && claim.snapshot.val()===uid){
