@@ -1,26 +1,57 @@
+
 <!DOCTYPE html>
 <html lang="kk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>SCREAM RACE 3000</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;color:white;text-align:center;font-family:Arial;background:radial-gradient(ellipse at 50% 0%,#30104f,#10091e 55%,#05040b);min-height:100vh}
+body{
+ margin:0;color:white;text-align:center;font-family:Arial;
+ background:radial-gradient(ellipse at 50% 0%,#30104f,#10091e 55%,#05040b);
+ min-height:100vh
+}
 header{padding:18px 10px}
 .logo{font-size:12px;letter-spacing:6px;color:#c084fc;font-weight:bold}
 h1{font-size:clamp(25px,5vw,44px);text-shadow:0 0 18px #a855f7}
 .subtitle{font-size:11px;letter-spacing:3px;color:#b9a4d3}
 .main{width:min(1500px,98%);margin:auto}
+
+.name-panel{
+ max-width:500px;margin:15px auto;padding:22px;
+ background:linear-gradient(145deg,#211333,#100b1c);
+ border:1px solid #a855f7;border-radius:16px;
+ box-shadow:0 0 25px #7c3aed33
+}
+.name-panel h3{color:#e9d5ff}
+.name-panel input{
+ width:100%;padding:15px;border-radius:10px;
+ border:1px solid #a855f7;background:#10091e;
+ color:white;font-size:17px;text-align:center;
+ outline:none;margin:12px 0
+}
+.name-panel input:focus{border-color:#e879f9;box-shadow:0 0 12px #a855f7}
+.join-btn{
+ width:100%;background:linear-gradient(100deg,#7c3aed,#c026d3)
+}
+
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
-.stat,.panel,#ranking{background:linear-gradient(145deg,#211333,#100b1c);border:1px solid #70409a;border-radius:12px;padding:12px 4px}
+.stat,.panel,#ranking{
+ background:linear-gradient(145deg,#211333,#100b1c);
+ border:1px solid #70409a;border-radius:12px;padding:12px 4px
+}
 .stat span{display:block;font-size:10px;color:#bba6d2;margin-bottom:6px}
 .stat b{font-size:clamp(14px,3vw,22px)}
 .gamebox{background:#090b13;border:1px solid #7136a0;border-radius:14px;overflow:hidden}
 canvas{display:block;width:100%;height:auto}
 .panel{margin:15px auto;padding:18px;max-width:700px}
-button{border:0;border-radius:12px;padding:14px 22px;color:white;font-size:14px;font-weight:900;cursor:pointer}
-button:disabled{opacity:.35}
+button{
+ border:0;border-radius:12px;padding:14px 22px;color:white;
+ font-size:14px;font-weight:900;cursor:pointer
+}
+button:disabled{opacity:.35;cursor:not-allowed}
 .permission{background:linear-gradient(100deg,#7c3aed,#c026d3)}
 .start{background:linear-gradient(100deg,#0891b2,#16a34a)}
 .restart{background:#30213f;border:1px solid #8055a7}
@@ -41,90 +72,119 @@ button:disabled{opacity:.35}
 #results{display:none;margin:18px auto;padding:20px;background:#160d25;border:1px solid #b36bff;border-radius:18px;max-width:650px}
 #places{font-size:18px;line-height:2}
 
-/* QR-код панелі */
-.qr-panel{max-width:390px;margin:14px auto;padding:16px;background:linear-gradient(145deg,#211333,#100b1c);border:1px solid #a855f7;border-radius:16px;box-shadow:0 0 22px #7c3aed33}
+.qr-panel{
+ max-width:390px;margin:14px auto;padding:16px;
+ background:linear-gradient(145deg,#211333,#100b1c);
+ border:1px solid #a855f7;border-radius:16px;
+ box-shadow:0 0 22px #7c3aed33
+}
 .qr-panel h3{margin:2px 0 8px;color:#e9d5ff;font-size:16px}
 .qr-panel p{font-size:12px;color:#c4b5fd;line-height:1.5;margin:9px 0 4px}
-#qrCode{display:flex;justify-content:center;align-items:center;background:#fff;padding:10px;width:max-content;max-width:100%;margin:12px auto;border-radius:10px;min-width:180px;min-height:180px}
+#qrCode{
+ display:flex;justify-content:center;align-items:center;
+ background:#fff;padding:10px;width:max-content;max-width:100%;
+ margin:12px auto;border-radius:10px;min-width:180px;min-height:180px
+}
 #qrCode img,#qrCode canvas{display:block;max-width:100%;height:auto}
 #gameLink{font-size:11px;color:#c084fc;overflow-wrap:anywhere;margin-top:8px}
 .qr-copy{background:#4c1d95;border:1px solid #a78bfa;padding:9px 14px;font-size:11px;margin-top:8px}
+
 @media(max-width:700px){
-  .qr-panel{max-width:320px;padding:12px}
-  #qrCode{min-width:160px;min-height:160px}
-  #qrCode img,#qrCode canvas{width:180px!important;height:180px!important}
+ .qr-panel{max-width:320px;padding:12px}
+ #qrCode{min-width:160px;min-height:160px}
+ #qrCode img,#qrCode canvas{width:180px!important;height:180px!important}
 }
 @media(max-width:550px){
-.stats{gap:5px}.stat{padding:9px 2px}.stat span{font-size:8px}
-.panel{padding:13px 7px}button{padding:13px 10px;font-size:12px}
-.rank-list{grid-template-columns:repeat(2,1fr)}
-header{padding:12px 6px}
-.subtitle{letter-spacing:1.5px}
+ .stats{gap:5px}.stat{padding:9px 2px}.stat span{font-size:8px}
+ .panel{padding:13px 7px}button{padding:13px 10px;font-size:12px}
+ .rank-list{grid-template-columns:repeat(2,1fr)}
+ header{padding:12px 6px}
+ .subtitle{letter-spacing:1.5px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
-<div class="logo">VOICE POWER RACING</div>
-<h1>🏎️ SCREAM RACE 3000</h1>
-<div class="subtitle">АЙҚАЙЛА. ЖЫЛДАМДА. ЖЕҢІСКЕ ЖЕТ.</div>
+ <div class="logo">VOICE POWER RACING</div>
+ <h1>🏎️ SCREAM RACE 3000</h1>
+ <div class="subtitle">АЙҚАЙЛА. ЖЫЛДАМДА. ЖЕҢІСКЕ ЖЕТ.</div>
 </header>
 
 <div class="main">
 
-<!-- Телефонмен қосылуға арналған QR-код -->
+<!-- ОЙЫНШЫ АТЫН ЕНГІЗУ -->
+<div class="name-panel" id="namePanel">
+ <h3>🏎️ ЖАРЫСҚА ҚОСЫЛУ</h3>
+ <p>Өз атыңызды енгізіңіз:</p>
+ <input
+  id="playerName"
+  type="text"
+  maxlength="16"
+  autocomplete="nickname"
+  placeholder="Атыңызды жазыңыз"
+ >
+ <button class="join-btn" id="joinBtn" type="button">
+  ОЙЫНҒА ҚОСЫЛУ
+ </button>
+</div>
+
+<!-- QR КОД -->
 <div class="qr-panel">
-  <h3>📱 ТЕЛЕФОНМЕН ҚОСЫЛУ</h3>
-  <div id="qrCode"></div>
-  <p>Телефон камерасымен QR-кодты сканерлеп, ойынға кіріңіз.</p>
-  <div id="gameLink"></div>
-  <button class="qr-copy" id="copyLink" type="button">СІЛТЕМЕНІ КӨШІРУ</button>
+ <h3>📱 ТЕЛЕФОНМЕН ҚОСЫЛУ</h3>
+ <div id="qrCode"></div>
+ <p>Телефон камерасымен QR-кодты сканерлеп, ойынға кіріңіз.</p>
+ <div id="gameLink"></div>
+ <button class="qr-copy" id="copyLink" type="button">СІЛТЕМЕНІ КӨШІРУ</button>
 </div>
 
 <div class="stats">
-<div class="stat"><span>ҚАШЫҚТЫҚ</span><b id="distance">0 м</b></div>
-<div class="stat"><span>ЖЫЛДАМДЫҚ</span><b id="speed">0 км/сағ</b></div>
-<div class="stat"><span>УАҚЫТ</span><b id="time">0 с</b></div>
-<div class="stat"><span>ҚАТЫСУШЫ</span><b id="count">0/100</b></div>
+ <div class="stat"><span>ҚАШЫҚТЫҚ</span><b id="distance">0 м</b></div>
+ <div class="stat"><span>ЖЫЛДАМДЫҚ</span><b id="speed">0 км/сағ</b></div>
+ <div class="stat"><span>УАҚЫТ</span><b id="time">0 с</b></div>
+ <div class="stat"><span>ҚАТЫСУШЫ</span><b id="count">0/100</b></div>
 </div>
 
 <div class="gamebox">
-<canvas id="game" width="1100" height="900"></canvas>
+ <canvas id="game" width="1100" height="900"></canvas>
 </div>
 
 <div id="ranking">
-<h3>🏆 ОЙЫНШЫЛАР РЕЙТИНГІ</h3>
-<div class="rank-list" id="rankList"></div>
+ <h3>🏆 ОЙЫНШЫЛАР РЕЙТИНГІ</h3>
+ <div class="rank-list" id="rankList"></div>
 </div>
 
 <div class="panel">
-<div style="font-weight:900;letter-spacing:2px;color:#d8b4fe">ЖАРЫСҚА ДАЙЫНДЫҚ</div>
-<p><button class="permission" id="mic">🎤 МИКРОФОНҒА РҰҚСАТ БЕРУ</button></p>
-<div id="status">Ойынға қосылуда...</div>
-<div id="volume"><div id="bar"></div></div>
+ <div style="font-weight:900;letter-spacing:2px;color:#d8b4fe">ЖАРЫСҚА ДАЙЫНДЫҚ</div>
 
-<div class="lightbox">
-<div class="traffic">
-<div class="lamp red" id="red"></div>
-<div class="lamp yellow" id="yellow"></div>
-<div class="lamp green" id="green"></div>
-</div>
-<div id="countdown">---</div>
-</div>
+ <p><button class="permission" id="mic" disabled>🎤 МИКРОФОНҒА РҰҚСАТ БЕРУ</button></p>
 
-<p><button class="start" id="start" disabled>🏁 СТАРТ</button></p>
-<div class="note">Жасыл жанғанда айқайла! Дауысың көлігіңді жылдамдатады.</div>
-<p><button class="restart" id="restart">↻ ҚАЙТА БАСТАУ</button></p>
+ <div id="status">Алдымен атыңызды енгізіп, ойынға қосылыңыз.</div>
+
+ <div id="volume"><div id="bar"></div></div>
+
+ <div class="lightbox">
+  <div class="traffic">
+   <div class="lamp red" id="red"></div>
+   <div class="lamp yellow" id="yellow"></div>
+   <div class="lamp green" id="green"></div>
+  </div>
+  <div id="countdown">---</div>
+ </div>
+
+ <p><button class="start" id="start" disabled>🏁 СТАРТ</button></p>
+ <div class="note">Жасыл жанғанда айқайла! Дауысың көлігіңді жылдамдатады.</div>
+ <p><button class="restart" id="restart" disabled>↻ ҚАЙТА БАСТАУ</button></p>
 </div>
 
 <div id="results">
-<h2>🏆 ЖЕҢІМПАЗДАР</h2>
-<div id="places"></div>
-</div>
+ <h2>🏆 ЖЕҢІМПАЗДАР</h2>
+ <div id="places"></div>
 </div>
 
-<!-- QRCode кітапханасы -->
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <script type="module">
@@ -135,6 +195,7 @@ import {
  onDisconnect,remove,get
 } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
 
+/* FIREBASE CONFIG */
 const config={
  apiKey:"AIzaSyC-xncRyZFj8MPLP_ZDhr1I3Z9EYdwfmco",
  authDomain:"scream-race-3000.firebaseapp.com",
@@ -158,8 +219,11 @@ const colors=[
  "#ff7043","#e879f9","#a3e635","#38bdf8","#facc15"
 ];
 
+const $=id=>document.getElementById(id);
+
 let uid=null;
 let mySlot=null;
+let myName="";
 let players={};
 let ready=false;
 let running=false;
@@ -175,13 +239,26 @@ let lastTime=0;
 let lastSend=0;
 let hasFinished=false;
 
-/* QR-код */
+const playerRef=()=>ref(db,"players/"+uid);
+const slotRef=()=>ref(db,"slots/"+mySlot);
+
+function status(message){
+ $("status").textContent=message;
+}
+
+function lights(red,yellow,green){
+ $("red").classList.toggle("on",red);
+ $("yellow").classList.toggle("on",yellow);
+ $("green").classList.toggle("on",green);
+}
+
+/* QR CODE */
 function makeQRCode(){
- const target=document.getElementById("qrCode");
- document.getElementById("gameLink").textContent=GAME_URL;
+ const target=$("qrCode");
+ $("gameLink").textContent=GAME_URL;
 
  if(typeof QRCode==="undefined"){
-  target.textContent="QR-код кітапханасы жүктелмеді. Сілтемені төменнен көшіріңіз.";
+  target.textContent="QR-код жүктелмеді. Сілтемені көшіріңіз.";
   return;
  }
 
@@ -197,36 +274,24 @@ function makeQRCode(){
 }
 makeQRCode();
 
-document.getElementById("copyLink").addEventListener("click",async()=>{
+$("copyLink").addEventListener("click",async()=>{
  try{
   await navigator.clipboard.writeText(GAME_URL);
-  document.getElementById("copyLink").textContent="✓ СІЛТЕМЕ КӨШІРІЛДІ";
+  $("copyLink").textContent="✓ СІЛТЕМЕ КӨШІРІЛДІ";
  }catch(error){
-  document.getElementById("gameLink").textContent=GAME_URL;
-  document.getElementById("copyLink").textContent="СІЛТЕМЕНІ ҚОЛМЕН КӨШІРІҢІЗ";
+  $("gameLink").textContent=GAME_URL;
+  $("copyLink").textContent="СІЛТЕМЕНІ ҚОЛМЕН КӨШІРІҢІЗ";
  }
 });
 
-const $=id=>document.getElementById(id);
-const playerRef=()=>ref(db,"players/"+uid);
-const slotRef=()=>ref(db,"slots/"+mySlot);
-
-function status(message){
- $("status").textContent=message;
-}
-
-function lights(red,yellow,green){
- $("red").classList.toggle("on",red);
- $("yellow").classList.toggle("on",yellow);
- $("green").classList.toggle("on",green);
-}
-
-async function joinGame(){
+/* ОЙЫНҒА ҚОСЫЛУ */
+async function joinGame(playerName){
  status("Firebase-ке қосылуда...");
 
  try{
   const result=await signInAnonymously(auth);
   uid=result.user.uid;
+  myName=playerName;
 
   let joined=false;
 
@@ -234,8 +299,8 @@ async function joinGame(){
    const slot=ref(db,"slots/"+i);
 
    const claim=await runTransaction(slot,current=>{
-    if(current===null) return uid;
-    if(current===uid) return uid;
+    if(current===null)return uid;
+    if(current===uid)return uid;
     return;
    });
 
@@ -248,9 +313,7 @@ async function joinGame(){
 
   if(!joined){
    status("Орын жоқ! 100 ойыншы толды.");
-   $("mic").disabled=true;
-   $("start").disabled=true;
-   return;
+   return false;
   }
 
   await onDisconnect(slotRef()).remove();
@@ -261,17 +324,13 @@ async function joinGame(){
    await remove(slotRef());
    mySlot=null;
    status("Жарыс басталып кетті. Келесі жарысты күтіңіз.");
-   $("mic").disabled=true;
-   $("start").disabled=true;
-   return;
+   return false;
   }
-
-  const name="Ойыншы "+String(mySlot).padStart(3,"0");
 
   await onDisconnect(playerRef()).remove();
 
   await set(playerRef(),{
-   name:name,
+   name:myName,
    slot:mySlot,
    d:0,
    s:0,
@@ -307,14 +366,21 @@ async function joinGame(){
    }
   });
 
-  status("✓ Ойынға қосылдыңыз! Нөміріңіз: "+mySlot);
+  $("mic").disabled=false;
+  $("restart").disabled=false;
+
+  status("✓ Қош келдіңіз, "+myName+"! Сіздің нөміріңіз: "+mySlot);
+
+  return true;
 
  }catch(error){
   console.error(error);
   status("Қосылу қатесі: "+error.message);
+  return false;
  }
 }
 
+/* КӨЛІК */
 function car(x,y,color){
  const ctx=$("game").getContext("2d");
 
@@ -338,6 +404,7 @@ function car(x,y,color){
  ctx.restore();
 }
 
+/* ЖАРЫС ЖОЛЫ */
 function draw(){
  const canvas=$("game");
  const ctx=canvas.getContext("2d");
@@ -363,8 +430,8 @@ function draw(){
   ctx.fillRect(0,y,1100,rowHeight);
 
   ctx.fillStyle="#cbd5e1";
-  ctx.font="10px Arial";
-  ctx.fillText(p.name||"Ойыншы",5,centerY+3);
+  ctx.font="bold 13px Arial";
+  ctx.fillText((p.name||"Ойыншы").slice(0,16),5,centerY+4);
 
   const x=180+Math.min((p.d||0)/FINISH,1)*850;
   car(x,centerY,colors[(p.slot-1)%colors.length]);
@@ -381,6 +448,7 @@ function draw(){
  }
 }
 
+/* РЕЙТИНГ */
 function render(){
  const list=Object.values(players).sort((a,b)=>(b.d||0)-(a.d||0));
 
@@ -423,10 +491,11 @@ function render(){
  }
 }
 
+/* МИКРОФОН */
 async function enableMic(){
  try{
   if(!uid){
-   status("Алдымен ойынға қосылуды күтіңіз.");
+   status("Алдымен ойынға қосылыңыз.");
    return;
   }
 
@@ -480,6 +549,7 @@ function listen(){
  loop();
 }
 
+/* СТАРТ */
 async function startRace(){
  if(!ready||!uid)return;
 
@@ -497,6 +567,7 @@ async function startRace(){
  }
 }
 
+/* ҚАЙТА БАСТАУ */
 async function restartRace(){
  if(!uid)return;
 
@@ -527,6 +598,7 @@ async function restartRace(){
  }
 }
 
+/* ОЙЫН ҚОЗҒАЛЫСЫ */
 function frame(now){
  requestAnimationFrame(frame);
 
@@ -589,12 +661,40 @@ function frame(now){
  $("time").textContent=Math.floor(elapsed)+" с";
 }
 
+/* БАТЫРМАЛАР */
+$("joinBtn").onclick=async()=>{
+ const name=$("playerName").value.trim();
+
+ if(name.length<2){
+  status("Атыңызды кемінде 2 әріппен жазыңыз.");
+  $("playerName").focus();
+  return;
+ }
+
+ $("joinBtn").disabled=true;
+ $("joinBtn").textContent="ҚОСЫЛУДА...";
+
+ const success=await joinGame(name);
+
+ if(success){
+  $("namePanel").style.display="none";
+ }else{
+  $("joinBtn").disabled=false;
+  $("joinBtn").textContent="ОЙЫНҒА ҚОСЫЛУ";
+ }
+};
+
+$("playerName").addEventListener("keydown",event=>{
+ if(event.key==="Enter")$("joinBtn").click();
+});
+
 $("mic").onclick=enableMic;
 $("start").onclick=startRace;
 $("restart").onclick=restartRace;
 
-joinGame();
+draw();
 requestAnimationFrame(frame);
+
 </script>
 </body>
 </html>
