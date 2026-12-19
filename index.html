@@ -58,7 +58,7 @@ h1{font-size:clamp(25px,5vw,44px);text-shadow:0 0 18px #a855f7}
 canvas{
  display:block;
  width:100%;
- height:4200px;
+ height:2100px;
 }
 
 .panel{margin:15px auto;padding:18px;max-width:700px}
@@ -163,12 +163,12 @@ button:disabled{opacity:.35;cursor:not-allowed}
 <div style="color:#d8b4fe;font-weight:bold;margin:12px">
  🏁 ЖАРЫС ЖОЛЫ — 100 ОРЫН
  <div style="font-size:10px;color:#a994bd;margin-top:5px">
- Әр ойыншының өз тұрақты жолы бар. Төмен қарай сырғытыңыз.
+ Бір экранда шамамен 30 ойыншы көрінеді. Төмен сырғытыңыз.
  </div>
 </div>
 
 <div class="gamebox">
- <canvas id="game" width="1100" height="4200"></canvas>
+ <canvas id="game" width="1100" height="2100"></canvas>
 </div>
 
 <div id="ranking">
@@ -178,11 +178,8 @@ button:disabled{opacity:.35;cursor:not-allowed}
 
 <div class="panel">
  <div style="font-weight:900;letter-spacing:2px;color:#d8b4fe">ЖАРЫСҚА ДАЙЫНДЫҚ</div>
-
  <p><button class="permission" id="mic" disabled>🎤 МИКРОФОНҒА РҰҚСАТ БЕРУ</button></p>
-
  <div id="status">Алдымен атыңызды енгізіп, ойынға қосылыңыз.</div>
-
  <div id="volume"><div id="bar"></div></div>
 
  <div class="lightbox">
@@ -216,7 +213,6 @@ import {
  onDisconnect,remove,get
 } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
 
-/* FIREBASE CONFIG */
 const config={
  apiKey:"AIzaSyC-xncRyZFj8MPLP_ZDhr1I3Z9EYdwfmco",
  authDomain:"scream-race-3000.firebaseapp.com",
@@ -233,7 +229,7 @@ const db=getDatabase(app);
 
 const FINISH=3000;
 const MAX=100;
-const ROW=42;
+const ROW=21;
 const TRACK_HEIGHT=MAX*ROW;
 const GAME_URL=location.origin+location.pathname;
 
@@ -287,11 +283,8 @@ function makeQRCode(){
 
  target.innerHTML="";
  new QRCode(target,{
-  text:GAME_URL,
-  width:220,
-  height:220,
-  colorDark:"#000000",
-  colorLight:"#ffffff",
+  text:GAME_URL,width:220,height:220,
+  colorDark:"#000000",colorLight:"#ffffff",
   correctLevel:QRCode.CorrectLevel.H
  });
 }
@@ -352,9 +345,7 @@ async function joinGame(playerName){
   await set(playerRef(),{
    name:myName,
    slot:mySlot,
-   d:0,
-   s:0,
-   finished:false,
+   d:0,s:0,finished:false,
    joinedAt:Date.now()
   });
 
@@ -377,7 +368,6 @@ async function joinGame(playerName){
      myDistance=0;
      mySpeed=0;
      elapsed=0;
-
      $("results").style.display="none";
      $("countdown").textContent="---";
      lights(false,false,false);
@@ -388,9 +378,7 @@ async function joinGame(playerName){
 
   $("mic").disabled=false;
   $("restart").disabled=false;
-
   status("✓ Қош келдіңіз, "+myName+"! Сіздің нөміріңіз: "+mySlot);
-
   return true;
 
  }catch(error){
@@ -407,119 +395,92 @@ function car(ctx,x,y,color){
  ctx.fillStyle=color;
  ctx.shadowColor=color;
  ctx.shadowBlur=5;
-
  ctx.beginPath();
  ctx.roundRect(-11,-2.5,22,5,2);
  ctx.fill();
-
  ctx.shadowBlur=0;
  ctx.fillStyle="#111827";
  ctx.fillRect(-4,-2,8,4);
  ctx.fillStyle="#fff";
  ctx.fillRect(7,-1.5,2,1);
  ctx.fillRect(7,.5,2,1);
-
  ctx.restore();
 }
 
-/* ТҰРАҚТЫ 100 ЖОЛДЫҚ ЖАРЫС КЕСТЕСІ */
+/* ТҰРАҚТЫ 100 ЖОЛ */
 function draw(){
  const canvas=$("game");
- const W=canvas.clientWidth || 1100;
+ const W=canvas.clientWidth||1100;
  const H=TRACK_HEIGHT;
- const DPR=window.devicePixelRatio || 1;
+ const DPR=window.devicePixelRatio||1;
 
  const pixelW=Math.round(W*DPR);
  const pixelH=Math.round(H*DPR);
 
- if(canvas.width!==pixelW || canvas.height!==pixelH){
+ if(canvas.width!==pixelW||canvas.height!==pixelH){
   canvas.width=pixelW;
   canvas.height=pixelH;
  }
 
  const ctx=canvas.getContext("2d");
  ctx.setTransform(DPR,0,0,DPR,0,0);
-
  ctx.clearRect(0,0,W,H);
 
  const bg=ctx.createLinearGradient(0,0,W,H);
  bg.addColorStop(0,"#102b26");
  bg.addColorStop(1,"#080d16");
-
  ctx.fillStyle=bg;
  ctx.fillRect(0,0,W,H);
 
- const LEFT=W*0.23;
+ const LEFT=W*.23;
  const FINISH_LINE=W-35;
-
- // Нақты ойыншыларды нөмірі бойынша орналастыру
  const slotMap={};
 
  Object.values(players).forEach(p=>{
   if(p.slot)slotMap[p.slot]=p;
  });
 
- // ӘРҚАШАН 100 ТҰРАҚТЫ ЖОЛ
  for(let slot=1;slot<=MAX;slot++){
-
   const y=(slot-1)*ROW;
   const centerY=y+ROW/2;
   const p=slotMap[slot];
 
-  // Жол түсі
   ctx.fillStyle=slot%2===0?"#252936":"#20232f";
   ctx.fillRect(0,y,W,ROW);
 
-  // Жол шекарасы
   ctx.strokeStyle="#454052";
-  ctx.lineWidth=.6;
+  ctx.lineWidth=.5;
   ctx.beginPath();
   ctx.moveTo(0,y+ROW);
   ctx.lineTo(W,y+ROW);
   ctx.stroke();
 
-  // Нөмір
   ctx.fillStyle="#a78bfa";
-  ctx.font="bold 11px Arial";
-  ctx.fillText(String(slot).padStart(3,"0"),5,centerY+4);
+  ctx.font="bold 10px Arial";
+  ctx.fillText(String(slot).padStart(3,"0"),5,centerY+3);
 
-  // Аты
   ctx.fillStyle=p?"#ffffff":"#777080";
-  ctx.font=p?"bold 12px Arial":"11px Arial";
+  ctx.font=p?"bold 10px Arial":"10px Arial";
 
-  const name=p
-   ?(p.name||"Ойыншы").slice(0,16)
-   :"БОС ОРЫН";
+  const name=p?(p.name||"Ойыншы").slice(0,16):"БОС ОРЫН";
+  ctx.fillText(name,43,centerY+3);
 
-  ctx.fillText(name,43,centerY+4);
-
-  // Бастау сызығы
   ctx.fillStyle="#ffffff";
   ctx.fillRect(LEFT,y,1,ROW);
 
-  // Мәре сызығы
   ctx.fillStyle="#facc15";
   ctx.fillRect(FINISH_LINE,y,3,ROW);
 
-  // Тек нақты қосылған ойыншылардың көлігі
   if(p){
    const progress=Math.min((p.d||0)/FINISH,1);
    const x=LEFT+progress*(FINISH_LINE-LEFT-20);
-
-   car(
-    ctx,
-    x,
-    centerY,
-    colors[(slot-1)%colors.length]
-   );
+   car(ctx,x,centerY,colors[(slot-1)%colors.length]);
   }
  }
 
- // Мәре жолағы
  for(let y=0;y<H;y+=12){
   ctx.fillStyle="#ffffff";
   ctx.fillRect(FINISH_LINE,y,5,6);
-
   ctx.fillStyle="#111111";
   ctx.fillRect(FINISH_LINE,y+6,5,6);
  }
@@ -547,16 +508,14 @@ function render(){
  });
 
  const me=players[uid];
-
  $("distance").textContent=Math.floor(me?.d??myDistance)+" м";
  $("speed").textContent=Math.floor(me?.s??mySpeed)+" км/сағ";
  $("time").textContent=Math.floor(elapsed)+" с";
 
  draw();
 
- const finishers=list
-  .filter(p=>p.finished)
-  .sort((a,b)=>(a.finishedAt||0)-(b.finishedAt||0));
+ const finishers=list.filter(p=>p.finished)
+ .sort((a,b)=>(a.finishedAt||0)-(b.finishedAt||0));
 
  if(finishers.length){
   $("results").style.display="block";
@@ -582,7 +541,6 @@ async function enableMic(){
   }
 
   stream=await navigator.mediaDevices.getUserMedia({audio:true});
-
   audioContext=new AudioContext();
   analyser=audioContext.createAnalyser();
   analyser.fftSize=1024;
@@ -609,7 +567,6 @@ function listen(){
 
  function loop(){
   if(!ready)return;
-
   analyser.getByteTimeDomainData(data);
 
   let sum=0;
@@ -619,10 +576,8 @@ function listen(){
 
   volume=Math.sqrt(sum/data.length);
   $("bar").style.width=Math.min(100,volume*500)+"%";
-
   requestAnimationFrame(loop);
  }
-
  loop();
 }
 
@@ -632,7 +587,7 @@ async function startRace(){
 
  try{
   const result=await runTransaction(ref(db,"race/startedAt"),current=>{
-   if(current && current!==0)return;
+   if(current&&current!==0)return;
    return Date.now()+5000;
   });
 
@@ -690,24 +645,22 @@ function frame(now){
   return;
  }
 
- if(!running && !hasFinished){
+ if(!running&&!hasFinished){
   running=true;
   elapsed=0;
   lastTime=now;
-
   $("countdown").textContent="GO!";
   lights(false,false,true);
   status("🏁 ЖАРЫС БАСТАЛДЫ! АЙҚАЙЛА!");
  }
 
- if(!running || hasFinished)return;
+ if(!running||hasFinished)return;
 
  const dt=Math.min((now-lastTime)/1000,.05);
  lastTime=now;
  elapsed+=dt;
 
  const target=volume>.035?Math.min(200,35+volume*1300):0;
-
  mySpeed+=(target-mySpeed)*Math.min(1,dt*3);
  myDistance=Math.min(FINISH,myDistance+mySpeed/3.6*dt);
 
