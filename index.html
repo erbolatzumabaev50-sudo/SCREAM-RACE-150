@@ -153,6 +153,61 @@ h1{font-size:25px;line-height:1.3}
  .car-grid{gap:7px}
  .panel{padding:15px}
 }
+
+/* ===== SCREAM RACE PURPLE NEON REDESIGN ===== */
+:root{--bg:#09051b;--panel:#160d2d;--red:#ff25b8;--gold:#ff62d2;--muted:#c9b8e8;--line:#57318b;--green:#b8ff4b;--blue:#a100ff}
+body{background:radial-gradient(ellipse at 12% 5%,#4b0874 0,transparent 36%),radial-gradient(ellipse at 90% 15%,#21105c 0,transparent 40%),linear-gradient(135deg,#09051b,#130824 55%,#070515);color:#fff}
+.logo span,.host-title span,.track-title span{color:#ff35bd;text-shadow:0 0 18px #ff25b8}
+.lang,.secondary{border-color:#7540a6;background:#211039;color:#f4d9ff;box-shadow:0 0 12px #bd31ff22}
+.panel,.host-card{background:linear-gradient(145deg,#1d1036,#10091f);border:1px solid #65358e;box-shadow:0 0 18px #9d24ff20,inset 0 0 24px #b52aff0a}
+.primary{border:1px solid #ff8ce0;background:linear-gradient(100deg,#ff159d,#a900ff);color:#fff;box-shadow:0 0 12px #ff25b888,0 0 28px #a100ff55}
+.field{border-color:#7540a6;background:#0c0719}
+.field:focus{border-color:#ff55ca;box-shadow:0 0 12px #ff25b866}
+.status{color:#c5ff63}
+.host-header{border-color:#58317d}
+.host-count{background:#1a0e30;border-color:#a72be5}
+.host-count span{color:#b8ff4b}
+.host-card h2,.leaderboard h2{color:#f4c9ff}
+.qr-wrap{border:4px solid #ff38bd;box-shadow:0 0 18px #ff25b888}
+.join-url{display:none!important}
+.participant-list{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;max-height:60vh}
+.participant{min-height:112px;display:flex;flex-direction:column;justify-content:center;gap:7px;text-align:center;background:linear-gradient(145deg,#24123f,#120a25);border:1px solid #57317d;border-radius:13px;padding:10px}
+.participant .p-car{display:flex;align-items:center;justify-content:center;width:100%;height:56px;font-size:0}
+.participant .p-name{max-width:100%;font-size:13px;color:#f5eaff}
+.car-art{display:block;width:100%;max-width:150px;height:auto;filter:drop-shadow(0 4px 7px #0008)}
+.car-art-large{max-width:220px;margin:10px auto}
+.car-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.car{min-height:105px;background:linear-gradient(145deg,#251344,#11091f);border:1px solid #7843a5;padding:10px}
+.car .car-art{max-width:145px}
+.wait-icon{filter:drop-shadow(0 0 18px #ff35bd)}
+.waiting-text{color:#f4c9ff}
+.race-car{font-size:0}
+.race-car .car-art{max-width:210px;margin:auto}
+.stat{background:#160d2d;border-color:#65358e}
+.stat strong{color:#ff62d2}
+.progress-track,.mic-meter{background:#2b1945}
+.progress-fill{background:linear-gradient(90deg,#ff159d,#b8ff4b)}
+.mic-meter div{background:linear-gradient(90deg,#ff159d,#b8ff4b)}
+.led-race{grid-template-columns:minmax(230px,300px) 1fr;gap:18px}
+.leaderboard{background:linear-gradient(145deg,#1d1036,#10091f);border:1px solid #65358e;box-shadow:0 0 20px #a100ff18}
+.leader-row{border-color:#392253}
+.leader-row .rank{color:#b8ff4b}
+.leader-row .emoji{font-size:0;display:flex;align-items:center}
+.leader-row .car-art{width:48px}
+.track-area{border-color:#7843a5;background:radial-gradient(ellipse at 50% 0%,#6b1b8755,transparent 65%),linear-gradient(#1a0e30,#090515);box-shadow:inset 0 0 40px #a100ff20}
+.track-lane{height:58px;border-bottom:1px dashed #69438c;background:linear-gradient(90deg,transparent 0 95%,#ffffff22 95% 96%,transparent 96%)}
+.track-lane .track-car{top:7px;width:95px;transform:translateX(-10%);filter:drop-shadow(0 0 9px #ff35bd)}
+.track-car .car-art{width:90px}
+.finish-line{box-shadow:0 0 14px #ff25b8}
+.countdown-overlay,.phone-countdown-overlay{color:#ff5acb;text-shadow:0 0 25px #ff25b8,0 0 60px #a100ff}
+.winner-screen{background:radial-gradient(ellipse at center,#4b0874,#160b2b 65%,#070515)}
+.winner-card{background:#160d2d;border-color:#ff35bd;box-shadow:0 0 40px #a100ff55}
+.winner-title{color:#ff62d2}
+.winner-row{background:#271443}
+.winner-row.first{background:linear-gradient(90deg,#55206e,#271443)}
+@media(max-width:900px){.participant-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.participant-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:40vh}.led-race{grid-template-columns:1fr}.leaderboard{max-height:180px}.track-lane{height:50px}}
+
 </style>
 </head>
 
@@ -236,7 +291,7 @@ h1{font-size:25px;line-height:1.3}
      <h2 id="qrTitle" style="text-align:center">ОЙЫНҒА ҚОСЫЛУ</h2>
      <p class="sub" id="qrDescription" style="text-align:center">QR-кодты телефон камерасымен сканерлеңіз</p>
      <div class="qr-wrap"><div id="qrcode"></div></div>
-     <div class="join-url" id="joinUrl"></div>
+     <div class="join-url hidden" id="joinUrl"></div>
     </div>
     <div class="host-card">
      <h2 id="playersTitle">ҚАТЫСУШЫЛАР</h2>
@@ -309,7 +364,23 @@ const MAX_PLAYERS=100;
 const FINISH_DISTANCE=3000;
 const COUNTDOWN_MS=3000;
 const isHost=new URLSearchParams(location.search).get("host")==="1";
-const cars=["🏎️","🚗","🚙","🚕","🚓","🚑","🚒","🚐","🚘","🚜","🏍️","🚀"];
+const cars=Array.from({length:12},(_,i)=>"car-"+i);
+const carColors=["#2563eb","#e11d48","#7c3aed","#f59e0b","#06b6d4","#16a34a","#f97316","#ec4899","#64748b","#84cc16","#0ea5e9","#a855f7"];
+function carSvg(car="car-0",large=false){
+ const n=Math.max(0,Math.min(11,Number(String(car).replace("car-",""))||0));
+ const c=carColors[n];
+ return `<svg class="car-art ${large?"car-art-large":""}" viewBox="0 0 180 76" role="img" aria-label="Көлік">
+  <defs><linearGradient id="paint${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".42" stop-color="${c}"/><stop offset="1" stop-color="#111827"/></linearGradient></defs>
+  <ellipse cx="90" cy="66" rx="72" ry="6" fill="#000" opacity=".35"/>
+  <path d="M20 48 L27 35 Q31 31 49 29 L66 13 Q71 8 83 8 H112 Q124 8 132 19 L146 34 L158 38 Q166 41 166 49 V56 H14 V51 Q14 48 20 48Z" fill="url(#paint${n})" stroke="#dbeafe" stroke-opacity=".7" stroke-width="1.5"/>
+  <path d="M58 28 L72 14 Q75 12 83 12 H108 Q117 12 124 23 L130 29Z" fill="#a5f3fc" opacity=".9" stroke="#e0f2fe" stroke-width="1.4"/>
+  <path d="M88 13 V29 M130 31 L145 35" stroke="#e0f2fe" stroke-opacity=".8" stroke-width="2"/>
+  <path d="M18 48 H163" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
+  <rect x="20" y="39" width="13" height="5" rx="2" fill="#fef3c7"/><rect x="151" y="40" width="10" height="5" rx="2" fill="#fb7185"/>
+  <circle cx="48" cy="56" r="12" fill="#090d18" stroke="#94a3b8" stroke-width="3"/><circle cx="48" cy="56" r="5" fill="#cbd5e1"/>
+  <circle cx="136" cy="56" r="12" fill="#090d18" stroke="#94a3b8" stroke-width="3"/><circle cx="136" cy="56" r="5" fill="#cbd5e1"/>
+ </svg>`;
+}
 
 let myUid=null,myName="",myCar=cars[0];
 let myProgress=0,mySpeed=0,raceStartedAt=0;
@@ -435,7 +506,7 @@ function buildCarGrid(){
   const button=document.createElement("button");
   button.className="car";
   button.type="button";
-  button.textContent=car;
+  button.innerHTML=carSvg(car);
   button.setAttribute("aria-label","Car "+(index+1));
   button.addEventListener("click",()=>chooseCar(index));
   $("carGrid").appendChild(button);
@@ -461,7 +532,7 @@ async function chooseCar(index){
    joinedAt:firebase.database.ServerValue.TIMESTAMP
   });
   playersRef.child(myUid).onDisconnect().update({active:false});
-  $("waitingCar").textContent=myCar;
+  $("waitingCar").innerHTML=carSvg(myCar,true);
   $("carStatus").textContent="";
   showOnly(["waitingPanel"]);
   handleRaceState();
@@ -713,7 +784,7 @@ function renderHostPlayers(data){
  $("hostList").innerHTML=active
   .sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0))
   .map(p=>`<div class="participant">
-   <span class="p-car">${safeText(p.car||"🏎️")}</span>
+   <span class="p-car">${carSvg(p.car||"car-0")}</span>
    <span class="p-name">${safeText(p.name||"Ойыншы")}</span>
   </div>`).join("");
 
@@ -727,14 +798,14 @@ function renderRaceTrack(data){
  $("leaderList").innerHTML=list.map((p,i)=>`
   <div class="leader-row">
    <span class="rank">${i+1}</span>
-   <span class="emoji">${safeText(p.car||"🏎️")}</span>
+   <span class="emoji">${carSvg(p.car||"car-0")}</span>
    <span class="name">${safeText(p.name||"Ойыншы")}</span>
   </div>`).join("");
 
  $("trackLanes").innerHTML=list.map(p=>{
   const percent=Math.max(0,Math.min(92,(Number(p.progress)||0)/FINISH_DISTANCE*92));
   return `<div class="track-lane">
-   <span class="track-car" style="left:${percent}%">${safeText(p.car||"🏎️")}</span>
+   <span class="track-car" style="left:${percent}%">${carSvg(p.car||"car-0")}</span>
   </div>`;
  }).join("");
 }
@@ -816,7 +887,7 @@ function showWinners(race){
  $("winnerList").innerHTML=results.slice(0,5).map((p,i)=>`
   <div class="winner-row ${i===0?"first":""}">
    <span class="medal">${medals[i]}</span>
-   <span>${safeText(p.car||"🏎️")}</span>
+   <span>${carSvg(p.car||"car-0")}</span>
    <span style="flex:1">${safeText(p.name||"Ойыншы")}</span>
    <span>${Math.floor(p.progress||0)} м</span>
   </div>`).join("");
