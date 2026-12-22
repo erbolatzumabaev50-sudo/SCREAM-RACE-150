@@ -45,8 +45,12 @@
 <script>
 'use strict';
 const firebaseConfig={apiKey:"AIzaSyCSJOVEBO047C6hJL2UiAHklj4aTIn6tC8",authDomain:"scream-race-3000.firebaseapp.com",databaseURL:"https://scream-race-3000-default-rtdb.firebaseio.com",projectId:"scream-race-3000",storageBucket:"scream-race-3000.firebasestorage.app",messagingSenderId:"443306674803",appId:"1:443306674803:web:e9ce0e9090bb9ede7a7806"};
-firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.database(),room=db.ref('rooms/main'),players=db.ref('rooms/main/players'),race=db.ref('rooms/main/race');
-const MAX=100,FINISH=3000,JOIN_URL=location.origin+location.pathname+'?join=1';const isJoin=new URLSearchParams(location.search).get('join')==='1';
+firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.database();
+const params=new URLSearchParams(location.search),isJoin=params.get('join')==='1';
+function makeRoomId(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let out='';for(let i=0;i<8;i++)out+=chars[Math.floor(Math.random()*chars.length)];return out;}
+const roomId=params.get('room')||(isJoin?'':makeRoomId());
+const room=db.ref('rooms/'+roomId),players=room.child('players'),race=room.child('race');
+const MAX=100,FINISH=3000,JOIN_URL=location.origin+location.pathname+'?join=1&room='+encodeURIComponent(roomId);
 const colors=['#ff4fc8','#9b72ff','#78e8ff','#d6ff75','#ff9b59','#ff647c','#66dfa8','#c1c8ff','#ffc857','#69a9ff','#e78bff','#f0f0f5'];let uid=null,name='',car=0,chosen=0,playerData={},raceData={status:'waiting'},stream=null,ctx=null,analyser=null,buffer=null,filter=null,driveLoop=null,lastClap=0,claps=0,progress=0,finished=false,serverOffset=0,selected=false,joinedThisSession=false,lang='kk';
 const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const carNames=['Купе','Электрокар','Суперкар','AMG спорт','GT жарыс','Италиялық суперкар','Жеңіл суперкар','Жапон GT-R','Гиперкар','Офф-роуд','Дрифт купе','Жапон купе'];
@@ -103,6 +107,6 @@ function setLanguage(next){lang=next;const t=translations[lang];$('hostLang').te
 }
 $('hostLang').onclick=()=>setLanguage(lang==='kk'?'ru':'kk');$('playerLang').onclick=()=>setLanguage(lang==='kk'?'ru':'kk');
 $('continueButton').onclick=continueJoin;$('joinRaceButton').onclick=joinGame;$('playerName').addEventListener('keydown',e=>{if(e.key==='Enter')continueJoin()});$('startButton').onclick=startRace;$('startButton2').onclick=startRace;$('resetButton').onclick=resetRace;$('resetRaceButton').onclick=resetRace;$('newRaceButton').onclick=resetRace;
-auth.signInAnonymously().then(c=>{uid=c.user.uid;if(isJoin)showPlayer();else showHost();players.on('value',s=>{playerData=s.val()||{};if(isJoin){updateRank();playerRaceState()}else{drawHost();drawTrack()}});race.on('value',s=>{raceData=s.val()||{status:'waiting'};if(isJoin)playerRaceState();else hostState()});}).catch(e=>{document.body.innerHTML='<p style="padding:30px;color:white">Firebase қосылу қатесі: '+esc(e.message)+'</p>'});
+if(isJoin&&!roomId){document.body.innerHTML='<p style="padding:30px;color:white">Ойын бөлмесінің коды табылмады. QR-кодты қайта сканерле.</p>';}else auth.signInAnonymously().then(c=>{uid=c.user.uid;if(isJoin)showPlayer();else showHost();players.on('value',s=>{playerData=s.val()||{};if(isJoin){updateRank();playerRaceState()}else{drawHost();drawTrack()}});race.on('value',s=>{raceData=s.val()||{status:'waiting'};if(isJoin)playerRaceState();else hostState()});}).catch(e=>{document.body.innerHTML='<p style="padding:30px;color:white">Firebase қосылу қатесі: '+esc(e.message)+'</p>'});
 </script>
 </body></html>
