@@ -45,12 +45,20 @@
 <script>
 'use strict';
 const firebaseConfig={apiKey:"AIzaSyCSJOVEBO047C6hJL2UiAHklj4aTIn6tC8",authDomain:"scream-race-3000.firebaseapp.com",databaseURL:"https://scream-race-3000-default-rtdb.firebaseio.com",projectId:"scream-race-3000",storageBucket:"scream-race-3000.firebasestorage.app",messagingSenderId:"443306674803",appId:"1:443306674803:web:e9ce0e9090bb9ede7a7806"};
-firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.database();
-const params=new URLSearchParams(location.search),isJoin=params.get('join')==='1';
-function makeRoomId(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let out='';for(let i=0;i<8;i++)out+=chars[Math.floor(Math.random()*chars.length)];return out;}
-const roomId=params.get('room')||(isJoin?'':makeRoomId());
-const room=db.ref('rooms/'+roomId),players=room.child('players'),race=room.child('race');
-const MAX=100,FINISH=3000,JOIN_URL=location.origin+location.pathname+'?join=1&room='+encodeURIComponent(roomId);
+firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.database();let room=null,players=null,race=null,roomId=null;
+const params=new URLSearchParams(location.search);const isJoin=params.get('join')==='1';const requestedRoomId=params.get('room');const MAX=100,FINISH=3000;
+function joinUrl(){return location.origin+location.pathname+'?join=1&room='+encodeURIComponent(roomId)}
+async function connectRoom(user){
+ if(isJoin){
+  if(!requestedRoomId)throw new Error('Ойын бөлмесінің коды жоқ. Асабадан QR-кодты қайта сканерле.');
+  roomId=requestedRoomId;room=db.ref('rooms/'+roomId);
+  const snap=await room.once('value');if(!snap.exists())throw new Error('Бұл ойын бөлмесі табылмады немесе жабылған.');
+ }else{
+  roomId=db.ref('rooms').push().key;room=db.ref('rooms/'+roomId);
+  await room.set({ownerUid:user.uid,createdAt:firebase.database.ServerValue.TIMESTAMP,players:{},race:{status:'waiting'}});
+ }
+ players=room.child('players');race=room.child('race');
+}
 const colors=['#ff4fc8','#9b72ff','#78e8ff','#d6ff75','#ff9b59','#ff647c','#66dfa8','#c1c8ff','#ffc857','#69a9ff','#e78bff','#f0f0f5'];let uid=null,name='',car=0,chosen=0,playerData={},raceData={status:'waiting'},stream=null,ctx=null,analyser=null,buffer=null,filter=null,driveLoop=null,lastClap=0,claps=0,progress=0,finished=false,serverOffset=0,selected=false,joinedThisSession=false,lang='kk';
 const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const carNames=['Купе','Электрокар','Суперкар','AMG спорт','GT жарыс','Италиялық суперкар','Жеңіл суперкар','Жапон GT-R','Гиперкар','Офф-роуд','Дрифт купе','Жапон купе'];
@@ -77,7 +85,7 @@ function carSVG(i){
 }
 function activePlayers(data=playerData){return Object.values(data||{}).filter(p=>p&&p.uid&&p.active===true)}function sorted(data=playerData){return activePlayers(data).sort((a,b)=>(Number(b.progress)||0)-(Number(a.progress)||0))}
 function setPanel(id){['joinPanel','carPanel','waitingPanel','phoneRace','finishedPanel'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
-function showHost(){ $('hostApp').classList.remove('hidden');$('playerApp').classList.add('hidden');$('hostWaiting').classList.remove('hidden');$('hostRace').classList.add('hidden');new QRCode($('qrcode'),{text:JOIN_URL,width:230,height:230,colorDark:'#100d18',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});}
+function showHost(){ $('hostApp').classList.remove('hidden');$('playerApp').classList.add('hidden');$('hostWaiting').classList.remove('hidden');$('hostRace').classList.add('hidden');$('qrcode').innerHTML='';new QRCode($('qrcode'),{text:joinUrl(),width:230,height:230,colorDark:'#100d18',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});$('hostStatus').textContent='Жеке ойын бөлмесі дайын. Бөлме коды: '+roomId+'. QR-кодты көрсет.';}
 function showPlayer(){ $('playerApp').classList.remove('hidden');$('hostApp').classList.add('hidden');setPanel('joinPanel'); }
 function buildCars(){ $('carGrid').innerHTML=colors.map((c,i)=>`<button class="car-choice ${i===chosen?'selected':''}" data-car="${i}" aria-label="${carNames[i]}">${carSVG(i)}<span class="car-name">${carNames[i]}</span></button>`).join('');$('carGrid').querySelectorAll('button').forEach(b=>b.onclick=()=>{chosen=Number(b.dataset.car);buildCars()}) }
 async function continueJoin(){name=$('playerName').value.trim();if(name.length<2){$('joinMessage').textContent='Есімді кемінде 2 таңбамен енгіз.';return}if(!navigator.mediaDevices?.getUserMedia){$('joinMessage').textContent='Бұл браузер микрофонды қолдамайды. Chrome немесе Safari қолданып көр.';return}try{$('continueButton').disabled=true;$('joinMessage').textContent='Микрофонға рұқсат сұралып жатыр…';stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});$('joinMessage').textContent='';buildCars();setPanel('carPanel')}catch(e){$('joinMessage').textContent='Микрофон рұқсаты берілмеді. Браузерден микрофонға рұқсат бер.'}finally{$('continueButton').disabled=false}}
@@ -107,6 +115,6 @@ function setLanguage(next){lang=next;const t=translations[lang];$('hostLang').te
 }
 $('hostLang').onclick=()=>setLanguage(lang==='kk'?'ru':'kk');$('playerLang').onclick=()=>setLanguage(lang==='kk'?'ru':'kk');
 $('continueButton').onclick=continueJoin;$('joinRaceButton').onclick=joinGame;$('playerName').addEventListener('keydown',e=>{if(e.key==='Enter')continueJoin()});$('startButton').onclick=startRace;$('startButton2').onclick=startRace;$('resetButton').onclick=resetRace;$('resetRaceButton').onclick=resetRace;$('newRaceButton').onclick=resetRace;
-if(isJoin&&!roomId){document.body.innerHTML='<p style="padding:30px;color:white">Ойын бөлмесінің коды табылмады. QR-кодты қайта сканерле.</p>';}else auth.signInAnonymously().then(c=>{uid=c.user.uid;if(isJoin)showPlayer();else showHost();players.on('value',s=>{playerData=s.val()||{};if(isJoin){updateRank();playerRaceState()}else{drawHost();drawTrack()}});race.on('value',s=>{raceData=s.val()||{status:'waiting'};if(isJoin)playerRaceState();else hostState()});}).catch(e=>{document.body.innerHTML='<p style="padding:30px;color:white">Firebase қосылу қатесі: '+esc(e.message)+'</p>'});
+auth.signInAnonymously().then(async c=>{uid=c.user.uid;await connectRoom(c.user);if(isJoin)showPlayer();else showHost();players.on('value',s=>{playerData=s.val()||{};if(isJoin){updateRank();playerRaceState()}else{drawHost();drawTrack()}});race.on('value',s=>{raceData=s.val()||{status:'waiting'};if(isJoin)playerRaceState();else hostState()});}).catch(e=>{document.body.innerHTML='<p style="padding:30px;color:white">Firebase қосылу қатесі: '+esc(e.message)+'</p>'});
 </script>
 </body></html>
